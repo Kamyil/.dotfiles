@@ -84,7 +84,48 @@ lazygit = "\n".join(lines).replace("'*': '#8ea49e'", f"'*': '{p['aqua']}'") + "\
 (out / "lazygit.yml").write_text(lazygit)
 
 fzf = f"--color=bg+:{p['surface']},bg:{p['background']},spinner:{p['aqua']},hl:{p['red']},fg:{p['foreground']},header:{p['red']},info:{p['purple']},pointer:{p['aqua']},marker:{p['aqua']},fg+:{p['foreground']},prompt:{p['purple']},hl+:{p['red']}"
-eza = f"da={p['blue']}:di={p['blue']}:ex={p['green']}:fi={p['foreground']}:ln={p['aqua']}:ur={p['yellow']}:uw={p['red']}:ux={p['green']}:gr={p['muted']}:gw={p['muted']}:gx={p['muted']}"
+def sgr(color, *styles):
+    # eza only understands SGR codes; "#rrggbb" values are silently ignored.
+    r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return ";".join([*styles, f"38;2;{r};{g};{b}"])
+
+
+eza_styles = {
+    # file kinds
+    "di": sgr(p["blue"], "1"), "ex": sgr(p["green"], "1"), "fi": sgr(p["foreground"]),
+    "ln": sgr(p["aqua"]), "lp": sgr(p["aqua"]), "or": sgr(p["red"], "4"),
+    "pi": sgr(p["yellow"]), "so": sgr(p["purple"]), "bd": sgr(p["yellow"], "1"),
+    "cd": sgr(p["yellow"], "1"), "sp": sgr(p["purple"]), "mp": sgr(p["blue"], "4"),
+    # file classes
+    "sc": sgr(p["yellow"]), "bu": sgr(p["bright_yellow"], "1", "4"),
+    "im": sgr(p["purple"]), "vi": sgr(p["bright_purple"]), "mu": sgr(p["bright_purple"]),
+    "lo": sgr(p["bright_purple"]), "do": sgr(p["purple"]), "co": sgr(p["bright_red"]),
+    "cr": sgr(p["red"], "1"), "tm": sgr(p["bright_black"]), "cm": sgr(p["bright_black"]),
+    # permissions
+    "ur": sgr(p["yellow"]), "uw": sgr(p["red"]), "ux": sgr(p["green"], "1"), "ue": sgr(p["green"], "1"),
+    "gr": sgr(p["yellow"]), "gw": sgr(p["red"]), "gx": sgr(p["green"]),
+    "tr": sgr(p["yellow"]), "tw": sgr(p["red"]), "tx": sgr(p["green"]),
+    "su": sgr(p["purple"], "1"), "sf": sgr(p["purple"], "1"), "xa": sgr(p["purple"]),
+    "oc": sgr(p["yellow"]), "xx": sgr(p["bright_black"]),
+    # metadata
+    "da": sgr(p["aqua"]), "hd": sgr(p["muted"], "4"), "lc": sgr(p["muted"]), "lm": sgr(p["yellow"]),
+    "in": sgr(p["muted"]), "bl": sgr(p["muted"]),
+    "uu": sgr(p["yellow"]), "uR": sgr(p["red"], "1"), "un": sgr(p["muted"]),
+    "gu": sgr(p["yellow"]), "gR": sgr(p["red"]), "gn": sgr(p["muted"]),
+    "nb": sgr(p["muted"]), "nk": sgr(p["green"]), "nm": sgr(p["yellow"]), "ng": sgr(p["red"]),
+    "nt": sgr(p["red"], "1"), "sb": sgr(p["bright_black"]),
+    # git
+    "ga": sgr(p["green"]), "gm": sgr(p["yellow"]), "gd": sgr(p["red"]), "gv": sgr(p["purple"]),
+    "gt": sgr(p["aqua"]), "gi": sgr(p["bright_black"]), "gc": sgr(p["red"], "1"),
+    "Gm": sgr(p["aqua"]), "Go": sgr(p["purple"]), "Gc": sgr(p["green"]), "Gd": sgr(p["yellow"]),
+    # names
+    "*.md": sgr(p["purple"]), "*.json": sgr(p["aqua"]), "*.yml": sgr(p["aqua"]),
+    "*.yaml": sgr(p["aqua"]), "*.toml": sgr(p["aqua"]), "*.ini": sgr(p["aqua"]),
+    "*.conf": sgr(p["aqua"]), "*.lock": sgr(p["bright_black"]), "*.log": sgr(p["bright_black"]),
+    ".env*": sgr(p["red"]), ".git*": sgr(p["muted"]), ".dockerignore": sgr(p["muted"]),
+    "Dockerfile*": sgr(p["blue"]), "docker-compose*": sgr(p["blue"]), "compose.y*ml": sgr(p["blue"]),
+}
+eza = ":".join(f"{key}={value}" for key, value in eza_styles.items())
 (out / "theme.zsh").write_text("\n".join([
     f"export FZF_THEME_OPTS='{fzf}'", f"export EZA_COLORS='{eza}'",
     'export STARSHIP_CONFIG="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-theme/current/starship.toml"',

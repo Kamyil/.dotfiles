@@ -71,8 +71,10 @@ This file defines the consistent color palette used across all dotfiles configur
 - Permissions: Green/Yellow/Red based on type
 - File ages: Green (recent) → Cyan (day old) → Gray (older)
 
-### eza (`nix/shared.nix`)
-- Directory: `#809ba7` via `EZA_COLORS` because the `ls` alias uses eza, not lsd
+### eza (`scripts/theme-render` → `theme.zsh`)
+- `EZA_COLORS` is generated from the active theme palette as truecolor SGR codes (`38;2;r;g;b`); eza silently ignores `#hex` values
+- Directories bold blue, executables bold green, dates aqua, permissions yellow/red/green with `-` dimmed
+- Source yellow, config (`json`/`yaml`/`toml`) aqua, Markdown/images purple, archives and `.env*` red, lock/log/temp dimmed
 
 ### Hunk (`hunk/config.toml`)
 - Custom theme based on `graphite` with Kanagawa Paper backgrounds, diff colors, file badges, notes, and syntax overrides
