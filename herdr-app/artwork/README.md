@@ -9,6 +9,8 @@ Every tab has the same frame and spacing. Active artwork is fully bright; inacti
 scenery and marks are strongly dimmed while labels and status dots remain readable.
 Icons, labels and close controls share a vertically centered row. Tabs adapt to
 shorter saved bar heights.
+When a pane is zoomed, its tab shows `+N` for the hidden panes. Hover the tab
+for the full description. The badge disappears when you unzoom.
 
 ## Complete catalog
 

@@ -90,6 +90,9 @@ export default class TerminalsBar extends TabDrag {
       const detail = sshAlias || nvimPath || folder(p?.cwd);
       const title = c.named ? c.name : sshAlias || pathLabel || p?.program?.name;
       const label = title ? `${index + 1} · ${title}` : `${index + 1}`;
+      const hidden = c.panes - 1;
+      const zoomed = c.zoomed && hidden > 0;
+      const description = detail ? `${c.name} — ${detail}` : c.name;
       return div()
         .id(ghost ? `tm-ghost-${this.gen ?? 0}` : `tm-${c.id}-${this.gen ?? 0}`)
         .relative().flex_none().w(TAB_WIDTH).min_w(TAB_WIDTH).max_w(TAB_WIDTH).h(tabHeight)
@@ -99,12 +102,15 @@ export default class TerminalsBar extends TabDrag {
         .hover((s) => s.border_color("#586273"))
         .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200,
           props: { tab: "tab", target: { id: c.id, space: space.id } } }))
-        .tooltip(detail ? `${c.name} — ${detail}` : c.name)
+        .tooltip(zoomed ? `${description} — Zoomed, ${hidden} hidden ${hidden === 1 ? "pane" : "panes"}` : description)
         .child(tabScenery(p, c.active, tabHeight))
         .child(h_flex().absolute().top(1).left(1).w(TAB_WIDTH - 2).h(tabHeight - 2).px(8).gap(7).items_center()
           .child(tabIllustration(t, p, c.active))
           .child(div().flex_1().min_w(0).truncate().text_size(13).line_height("16px")
             .font_weight(600).text_color(c.active ? "#f2f4f8" : "#979eac").child(label))
+          .when(zoomed, (row) => row.child(div().flex_none().px(5).rounded(5)
+            .bg("#ffca63").text_color("#241706").text_size(12).line_height("18px")
+            .font_weight(800).child(`+${hidden}`)))
           .child(div().flex_none().w(16).h(20)
           .id(`threads-close-${c.id}`)
           .flex().items_center().justify_center().rounded(3)
