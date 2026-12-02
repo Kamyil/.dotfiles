@@ -1,21 +1,58 @@
 const THREADS_BAR = "terminals-bar-square-threads";
 const POSITION = "threads.tab_bar_position";
+const SPACING = "threads.spacing";
+// Compact is what scripts/herdr-app-setup writes. Comfortable widens every
+// gap and the window inset; the macOS window buttons move with the inset so
+// they keep their place in the spaces list's header.
+const SPACINGS = {
+  compact: { gap: 8, padding: 6, traffic_lights: [18, 15] },
+  comfortable: { gap: 14, padding: 10, traffic_lights: [22, 19] },
+};
 
 function tabBarPosition() {
   return shared(POSITION) === "bottom" ? "bottom" : "top";
 }
 
-function positionTabBar(position) {
-  const tree = layout();
+function spacing() {
+  return shared(SPACING) === "comfortable" ? "comfortable" : "compact";
+}
+
+function positionTabBar(tree, position) {
   const column = tree?.children?.find((child) => child.id === "body")
     ?.children?.find((child) => child.id === "workspace");
   const children = column?.children;
   const index = children?.findIndex((child) => child.content?.mod === THREADS_BAR) ?? -1;
-  if (index < 0 || index === (position === "top" ? 0 : children.length - 1)) return;
+  if (index < 0 || index === (position === "top" ? 0 : children.length - 1)) return false;
   const [bar] = children.splice(index, 1);
   if (position === "top") children.unshift(bar);
   else children.push(bar);
-  run("layout.set", { layout: tree });
+  return true;
+}
+
+function spaceLayout(tree, { gap, padding, traffic_lights }) {
+  let changed = false;
+  const set = (node, key, value) => {
+    if (JSON.stringify(node[key]) === JSON.stringify(value)) return;
+    node[key] = value;
+    changed = true;
+  };
+  const walk = (node) => {
+    if ("gap" in node) set(node, "gap", gap);
+    if (node.content?.pane) set(node.content.pane, "gap", gap);
+    node.children?.forEach(walk);
+  };
+  walk(tree);
+  set(tree, "padding", [padding, padding]);
+  if ("traffic_lights" in tree) set(tree, "traffic_lights", traffic_lights);
+  return changed;
+}
+
+function applyLayout() {
+  const tree = layout();
+  if (!tree) return;
+  const moved = positionTabBar(tree, tabBarPosition());
+  const spaced = spaceLayout(tree, SPACINGS[spacing()]);
+  if (moved || spaced) run("layout.set", { layout: tree });
 }
 
 function openThreadsSettings() {
@@ -24,20 +61,24 @@ function openThreadsSettings() {
 
 function threadsSettings() {
   const t = theme();
-  const selected = tabBarPosition();
-  return v_flex().w_full().p(5).bg(t.popover).text_size(13)
-    .child(div().px(8).py(5).text_color(t.muted).child("Tab bar position"))
-    .children(["top", "bottom"].map((position) => h_flex()
-      .id(`threads-position-${position}`).h(30).px(8).rounded(6)
+  const section = (title, key, selected, options) => [
+    div().px(8).py(5).text_color(t.muted).child(title),
+    ...options.map(([value, label]) => h_flex()
+      .id(`threads-${key}-${value}`).h(30).px(8).rounded(6)
       .items_center().justify_between().cursor_pointer().text_color(t.foreground)
-      .when(position === selected, (el) => el.bg(t.selected))
+      .when(value === selected, (el) => el.bg(t.selected))
       .hover((s) => s.bg(t.hover))
       .on_click(() => {
         closeOverlay(props().overlay);
-        setShared(POSITION, position);
+        setShared(key, value);
       })
-      .child(position === "top" ? "Top" : "Bottom")
-      .child(position === selected ? "✓" : "")));
+      .child(label)
+      .child(value === selected ? "✓" : "")),
+  ];
+  return v_flex().w_full().p(5).bg(t.popover).text_size(13)
+    .children(section("Tab bar position", POSITION, tabBarPosition(), [["top", "Top"], ["bottom", "Bottom"]]))
+    .child(div().h(5))
+    .children(section("Spacing", SPACING, spacing(), [["compact", "Compact"], ["comfortable", "Comfortable"]]));
 }
 
 // The portrait treatment is exclusive to threads. TabDrag above remains the
@@ -61,7 +102,7 @@ export default class TerminalsBar extends TabDrag {
 
   render() {
     if (props()?.threadsSettings) return threadsSettings();
-    positionTabBar(tabBarPosition());
+    applyLayout();
     const t = theme();
     const space = spaces().find((p) => p.active);
     if (!space) return div();

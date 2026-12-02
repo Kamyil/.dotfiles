@@ -19,7 +19,9 @@ whose content changes. Start Herdr once first so its defaults exist.
   usage dashboard in the default browser, or click the Usage header to refresh.
   The tab bar spans only the panes and drops its space chip and macOS
   window-button inset. Its cog opens Threads settings: Tab bar position is
-  Top or Bottom, saved across restarts (Ctrl+Shift+T toggles it in Threads).
+  Top or Bottom, saved across restarts (Ctrl+Shift+T toggles it in Threads);
+  Spacing is Compact (8px gaps, as written here) or Comfortable (14px gaps,
+  10px window inset, window buttons moved with it), also saved.
   Neovim tabs show the active file (or working folder if no path is published);
   hover for the full path. The Neovim config publishes it via 'titlestring'.
   SSH tabs show the alias typed in interactive zsh, without reading SSH config
