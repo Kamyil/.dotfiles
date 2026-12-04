@@ -27,12 +27,55 @@ function tabScenery(p, active, height) {
     .child(image(TAB_EFFECTS.label).absolute().inset_0().w(TAB_WIDTH).h(height)));
 }
 
-function tabIllustration(t, p, active) {
+// A program's mark from the catalog, else the app's own icon for it.
+function tabMark(program, size) {
+  const art = TAB_ART[program?.key];
+  if (art) return (art.multicolor ? image(art.icon) : svg(art.icon).text_color(art.color)).w(size).h(size);
+  if (program?.icon) return (program.tint ? svg(program.icon).text_color(program.color ?? "#cbd8e5") : image(program.icon)).w(size).h(size);
+  return div().w(size).h(size);
+}
+
+const statusDot = (t, status, size, edge = 0) => status && status !== "idle"
+  ? div().absolute().top(edge).right(edge).w(size).h(size).rounded_full().border_1().border_color(C.tray).bg(t[status])
+  : null;
+
+const CREW_SHOWN = 2;
+// Side by side, not overlapping: a later mark would cover the earlier one's dot.
+const CREW_STEP = 20;
+const CREW_LABEL = { working: "working", blocked: "needs you", done: "done", idle: "idle" };
+
+// The other agents in the tab (the lead pane owns the art and the big icon):
+// small marks after it, each with its own status dot, so a second
+// harness in a background tab and its state show from outside. Clicking one
+// focuses its pane.
+function tabCrew(t, crew, active, tabId) {
+  const shown = crew.slice(0, CREW_SHOWN);
+  const more = crew.length - shown.length;
+  const badge = (i) => div().absolute().left(i * CREW_STEP).top(3).w(18).h(18).rounded(4)
+    .bg("#10151ee6").border_1().border_color("#333d4c").flex().items_center().justify_center();
+  return div().relative().flex_none().h(24).w((shown.length + (more > 0 ? 1 : 0)) * CREW_STEP - 2)
+    .children(shown.map((a, i) => {
+      const dot = statusDot(t, a.status, 7, -2);
+      const title = String(a.title ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+      return badge(i)
+        .id(`threads-crew-${tabId}-${a.pane}`).cursor_pointer()
+        .hover((s) => s.border_color("#586273"))
+        .tooltip(`${a.program?.name ?? a.app ?? "Agent"} · ${CREW_LABEL[a.status] ?? a.status}${title ? `\n${title}` : ""}`)
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click((_e, cx) => { cx.stop_propagation(); run("pane.focus", { pane: a.pane }); })
+        .child(tabMark(a.program, 13).opacity(active ? 1 : 0.6))
+        .when(Boolean(dot), (el) => el.child(dot));
+    }))
+    .when(more > 0, (el) => el.child(badge(shown.length).text_size(10).font_weight(700)
+      .text_color("#c4c6ca").child(`+${more}`)));
+}
+
+function tabLead(t, p, active) {
   const art = tabArtwork(p);
   if (!art) return tile(t, p);
   const icon = p?.program?.key === "shell" ? image(TAB_EFFECTS["shell-prompt"])
     : art.multicolor ? image(art.icon) : svg(art.icon).text_color(art.color);
-  const dot = p?.status && p.status !== "idle" ? t[p.status] : null;
+  const dot = statusDot(t, p?.status, 8);
   return div()
     .relative()
     .flex_none()
@@ -42,7 +85,11 @@ function tabIllustration(t, p, active) {
     .items_center()
     .justify_center()
     .child(icon.w(22).h(22).opacity(active ? 1 : 0.45))
-    .when(Boolean(dot), (el) => el.child(div()
-      .absolute().top(0).right(0).w(8).h(8).rounded_full()
-      .border_1().border_color(C.tray).bg(dot)));
+    .when(Boolean(dot), (el) => el.child(dot));
+}
+
+function tabIllustration(t, p, active, crew = [], tabId = "") {
+  const lead = tabLead(t, p, active);
+  if (!crew.length) return lead;
+  return h_flex().flex_none().items_center().gap(3).child(lead).child(tabCrew(t, crew, active, tabId));
 }

@@ -11,6 +11,11 @@ height is half the portrait concept: 42 logical pixels.
   and center-cropped cover scenery. Marks render at 22px inside a fixed 24px slot;
   their viewBoxes normalize intrinsic whitespace without changing logo paths. The source painting renders at 180 × 84 and
   clips 21px from top and bottom. Never squeeze or distort it.
+  The scenery and big mark belong to the tab's lead pane (focused, else its
+  agent). Every other agent in the tab gets an 18px badge with a 13px mark and
+  its own status dot after the big mark, 2px apart (never overlapping: a later
+  badge would hide the earlier dot); two at most, then `+N`. Never split the
+  scenery between harnesses.
 - `herdr-app/threads-tab-bar.js`: live label and close button, gold selected
   identical 1px slate frames (`#333d4c`) in every state. No active gold border or
   state-dependent border width. Foreground content shares one vertically centered

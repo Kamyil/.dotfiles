@@ -114,6 +114,9 @@ export default class TerminalsBar extends TabDrag {
       if (activeIndex >= 0) this.artScroll.scroll_to_item(activeIndex);
     }
     const all = panes();
+    // Agents by tab, in pane order; the lead pane's own one is drawn by the art.
+    const crewByTab = {};
+    for (const a of agents()) if (a.pane) (crewByTab[a.tab] ??= []).push(a);
     const tabHeight = TAB_HEIGHT;
     const w = win() ?? {};
     const tab = (c, index, ghost = false) => {
@@ -133,7 +136,11 @@ export default class TerminalsBar extends TabDrag {
       const label = title ? `${index + 1} · ${title}` : `${index + 1}`;
       const hidden = c.panes - 1;
       const zoomed = c.zoomed && hidden > 0;
-      const description = detail ? `${c.name} — ${detail}` : c.name;
+      const crew = (crewByTab[c.id] ?? []).filter((a) => a.pane !== p?.pane);
+      const roster = crew.length
+        ? "\n" + crewByTab[c.id].map((a) => `${a.program?.name ?? a.app ?? "Agent"} · ${CREW_LABEL[a.status] ?? a.status}`).join("\n")
+        : "";
+      const description = (detail ? `${c.name} — ${detail}` : c.name) + roster;
       return div()
         .id(ghost ? `tm-ghost-${this.gen ?? 0}` : `tm-${c.id}-${this.gen ?? 0}`)
         .relative().flex_none().w(TAB_WIDTH).min_w(TAB_WIDTH).max_w(TAB_WIDTH).h(tabHeight)
@@ -146,7 +153,7 @@ export default class TerminalsBar extends TabDrag {
         .tooltip(zoomed ? `${description} — Zoomed, ${hidden} hidden ${hidden === 1 ? "pane" : "panes"}` : description)
         .child(tabScenery(p, c.active, tabHeight))
         .child(h_flex().absolute().top(1).left(1).w(TAB_WIDTH - 2).h(tabHeight - 2).px(8).gap(7).items_center()
-          .child(tabIllustration(t, p, c.active))
+          .child(tabIllustration(t, p, c.active, crew, c.id))
           .child(div().flex_1().min_w(0).truncate().text_size(13).line_height("16px")
             .font_weight(600).text_color(c.active ? "#f2f4f8" : "#979eac").child(label))
           .when(zoomed, (row) => row.child(div().flex_none().px(5).rounded(5)

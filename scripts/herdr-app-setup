@@ -28,7 +28,10 @@ whose content changes. Start Herdr once first so its defaults exist.
   or changing how SSH connects.
   The bar uses illustrated 180 × 42px tabs and horizontal scrolling with edge fades
   (mods/terminals-bar-square-threads, scripts/herdr-tab-art-setup); dragging a tab slides it into a new
-  place, Rex style (herdr-app/tab-drag.js). Its spaces list tints each machine's
+  place, Rex style (herdr-app/tab-drag.js). A tab running several agents shows
+  the focused pane's art and icon, then a small mark per other agent with its
+  own status dot; clicking one focuses that pane (herdr-app/tab-art.js).
+  Its spaces list tints each machine's
   group (mods/spaces-square-threads): Mac gray, thinkpad light blue, malinka red,
   and puts CPU, GPU (malinka: SoC temperature), RAM and disk bars in each
   machine header (herdr-app/machine-stats.js), next to a "+" that makes a

@@ -29,7 +29,7 @@ def compile_bar(text, assets):
     if MARKER in text:
         raise ValueError("compile_bar requires the original generated threads bar")
     text = replace_once(text, 'import { spaces, panes, run, theme, home, openOverlay, window as win } from "herdr";',
-                        'import { spaces, panes, run, theme, home, openOverlay, window as win, closeOverlay, layout, nextCommand, props, setShared, shared } from "herdr";')
+                        'import { spaces, panes, agents, run, theme, home, openOverlay, window as win, closeOverlay, layout, nextCommand, props, setShared, shared } from "herdr";')
     text = replace_once(text, 'import { h_flex } from "gpui-base";',
                         'import { h_flex, v_flex, ScrollHandle } from "gpui-base";')
     before, separator, _ = text.partition("export default class TerminalsBar extends TabDrag {")
