@@ -123,6 +123,13 @@ Known problems in this repository. Tick an item when it is fixed.
       `/*` + `!/*/` (only root files), yet no tracked file has the
       skip-worktree bit. The full tree stays checked out, but adding a path
       under a new top-level directory fails until it is added with
-      `git add --sparse` (or the stale sparse config is removed).
+      `git add --sparse` (or the stale sparse config is removed). It also
+      makes `nix flake update` report a failed `git add` of `nix/flake.lock`,
+      although the lock file itself is written.
 - [ ] README says no agentic harness besides omp and OpenCode is installed,
       while `nix/overlays/` also packages `claude-code` and `codex`.
+- [ ] The beads git hooks in `.git/hooks/` (`pre-commit`, `post-merge`) come
+      from the old SQLite/JSONL bd and call `bd sync --flush-only`. bd 1.3.4
+      (gastownhall/beads, Dolt storage) dropped that flag, so every commit
+      fails until the hooks are reinstalled with `bd hooks install` and the
+      tracked `.beads/` data is migrated, or the hooks are removed.

@@ -328,7 +328,7 @@ in
             extraConfig = ''
               tap "nikitabobko/tap", trusted: true
               tap "FelixKratz/formulae", trusted: true
-              tap "steveyegge/beads", trusted: true
+              tap "gastownhall/beads", trusted: true
               tap "steipete/tap", trusted: true
               tap "cloudmanic/spice-edit", trusted: true
               tap "anomalyco/tap", trusted: true
@@ -343,15 +343,19 @@ in
             '';
             brews = [
               "sketchybar"
-              "vercel-cli"
               "jiratui"
-              "bd"
+              # Fully qualified: the moved steveyegge/beads tap also ships bd.
+              "gastownhall/beads/bd"
               "stripe-cli"
               "spice-edit"
               # opencode - installed via nix overlay (see overlays/opencode.nix)
             ];
             casks = [
               # Keep these that aren't available in nixpkgs or ARM macOS
+              # Vercel CLI; homebrew-core moved the vercel-cli formula to this cask.
+              "vercel"
+              # Hex local voice dictation (anomalyco tap).
+              "anomalyco/tap/hex"
               "firefox"
               "spotify"
               "libreoffice"
