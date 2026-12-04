@@ -144,6 +144,7 @@ configuration does not install a server backup job.
 ├── nixos/               # NixOS host settings
 ├── nvim/ kitty/ ...     # Application configs
 ├── zsh/                 # Live aliases and shell functions
+├── claude/skills/       # Global Claude Code skills, linked into ~/.claude/skills
 ├── scripts/             # Setup and workflow helpers
 ├── docs/                # Setup and recovery guides
 └── README.md
@@ -163,7 +164,7 @@ The package sets are intentionally split into common, macOS, and NixOS layers. �
 | Editor and terminal workflow | Neovim, Kitty, herdr, Herdr app | [`nvim/`](nvim), [`kitty/`](kitty), [`herdr/`](herdr), [`herdr-app/`](herdr-app) (apply with [`scripts/herdr-app-setup`](scripts/herdr-app-setup) after Herdr's first start; the `threads` layout lists each machine's agent threads (Mac, thinkpad: chips switch, the script runs on that machine) with their live Herdr agent status from [`scripts/agent-threads`](scripts/agent-threads) and plan usage from [`scripts/agent-usage`](scripts/agent-usage), and each space's branch badge (or Switch branch in its right-click menu) drops a searchable branch switcher from [`herdr-app/mods/branches`](herdr-app/mods/branches); the `quest` layout is the same sidebar dressed as a game HUD, with Play/Stop for the focused Godot project, its run log and commit XP from [`herdr-app/mods/hud`](herdr-app/mods/hud); the `threads` tab bar has fixed 180 × 42px illustrated tabs with horizontal scrolling and edge fades ([artwork and contact sheets](herdr-app/artwork/README.md), apply just this treatment with [`scripts/herdr-tab-art-setup`](scripts/herdr-tab-art-setup), undo with `--restore`); other layouts keep the app-icon cards from [`herdr-app/cards`](herdr-app/cards) via [`herdr-app/programs.json`](herdr-app/programs.json); the experimental read-only [`transcript` mod](herdr-app/mods/transcript) renders Claude and omp session logs as Markdown beside an agent terminal and opens with the `transcript` shell function; the [`md` mod](herdr-app/mods/md) renders a Markdown file in a pane beside nvim, re-rendering on save, and opens with `<leader>mp` or `:HerdrMarkdownPreview`) |
 | Files and text | ripgrep, fd, eza, bat, jq, yq, yazi, tree | mostly command-line defaults; [`bat/`](bat) |
 | Git and review | Git, Git Extras, tig, lazygit, difftastic, hunk, lumen | [`lazygit/`](lazygit), [`hunk/`](hunk) |
-| Agentic coding | oh-my-pi (`omp`) primary; OpenCode fallback | [`pi/`](pi), [`omp/`](omp) (incl. MCP servers), [`opencode/`](opencode) |
+| Agentic coding | oh-my-pi (`omp`) primary; OpenCode fallback; Claude Code calls GPT-6.2 Sol through Codex with the global `sol` skill | [`pi/`](pi), [`omp/`](omp) (incl. MCP servers), [`opencode/`](opencode), [`claude/skills/sol`](claude/skills/sol) (sandboxed `codex exec` wrapper, linked to `~/.claude/skills/sol`) |
 | SQL workflow | vim-dadbod, vim-dadbod-ui, vim-dadbod-completion in Neovim | [`nvim/init.lua`](nvim/init.lua) |
 | Networking and transfer | curl, wget, OpenSSH, rsync, socat, WireGuard | shell configuration |
 | Terminal UI and utilities | btop, htop, fastfetch, superfile, lazydocker, tldr | [`btop/`](btop), [`superfile/`](superfile) |

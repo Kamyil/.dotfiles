@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Run GPT-6.2 Sol headlessly through Codex CLI, sandboxed to one project.
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: sol [options] [--] [PROMPT...]
+
+The prompt comes from the arguments, or from stdin when there are none.
+
+Options:
+  -w, --write         Let Sol write inside the project (default: read-only)
+  -C, --cd DIR        Project directory (default: current directory)
+  -e, --effort LEVEL  Reasoning effort: low|medium|high|xhigh (default: medium)
+  -i, --image FILE    Attach an image to the prompt (repeatable)
+  -r, --run-dir DIR   Directory for run files (default: new dir under $TMPDIR/sol)
+  -m, --model MODEL   Model (default: gpt-6.2-sol)
+  -h, --help          Show this help
+
+Sol's final message goes to stdout. The run directory (events.jsonl,
+stderr.log, last.md) is printed to stderr as "sol: run dir <path>".
+The exit status is Codex's.
+EOF
+}
+
+die() {
+	printf 'sol: %s\n' "$1" >&2
+	exit 2
+}
+
+write=false
+project="$PWD"
+effort="medium"
+model="gpt-6.2-sol"
+run_dir=""
+images=()
+
+while (($# > 0)); do
+	case "$1" in
+	-w | --write) write=true ;;
+	-C | --cd)
+		(($# >= 2)) || die "$1 needs a directory"
+		project="$2"
+		shift
+		;;
+	-e | --effort)
+		(($# >= 2)) || die "$1 needs a level"
+		effort="$2"
+		shift
+		;;
+	-i | --image)
+		(($# >= 2)) || die "$1 needs a file"
+		[[ -f "$2" ]] || die "image not found: $2"
+		images+=("$2")
+		shift
+		;;
+	-r | --run-dir)
+		(($# >= 2)) || die "$1 needs a directory"
+		run_dir="$2"
+		shift
+		;;
+	-m | --model)
+		(($# >= 2)) || die "$1 needs a model"
+		model="$2"
+		shift
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	--)
+		shift
+		break
+		;;
+	-*) die "unknown option: $1 (see sol --help)" ;;
+	*) break ;;
+	esac
+	shift
+done
+
+case "$effort" in
+low | medium | high | xhigh) ;;
+*) die "effort must be low, medium, high or xhigh" ;;
+esac
+
+command -v codex >/dev/null 2>&1 || die "codex CLI not found on PATH"
+[[ -d "$project" ]] || die "project directory not found: $project"
+project="$(cd "$project" && pwd -P)"
+
+if (($# > 0)); then
+	task="$*"
+else
+	[[ ! -t 0 ]] || die "no prompt given (pass it as arguments or on stdin)"
+	task="$(cat)"
+fi
+[[ -n "${task//[[:space:]]/}" ]] || die "prompt is empty"
+
+if [[ -z "$run_dir" ]]; then
+	base="${TMPDIR:-/tmp}"
+	mkdir -p "${base%/}/sol"
+	run_dir="$(mktemp -d "${base%/}/sol/$(date +%Y%m%d-%H%M%S)-XXXXXX")"
+else
+	mkdir -p "$run_dir"
+	run_dir="$(cd "$run_dir" && pwd -P)"
+fi
+printf 'sol: run dir %s\n' "$run_dir" >&2
+
+preamble="You are running headlessly for another agent. Nobody can answer questions: make reasonable assumptions and state them in your final message. Your final message is the only output the caller reads, so put every result there (findings, file paths, commands you ran and their outcome)."
+
+args=(
+	exec
+	--json
+	--ephemeral
+	--skip-git-repo-check
+	--color never
+	-m "$model"
+	-c "model_reasoning_effort=\"$effort\""
+	-C "$project"
+	-o "$run_dir/last.md"
+	# Connectors and desktop control act outside the filesystem sandbox.
+	--disable apps
+	--disable memories
+	-c 'plugins."computer-use@openai-bundled".enabled=false'
+)
+
+if [[ "$write" == true ]]; then
+	# workspace-write also opens /tmp and $TMPDIR; confine scratch files to the run dir.
+	mkdir -p "$run_dir/tmp"
+	export TMPDIR="$run_dir/tmp"
+	args+=(
+		-s workspace-write
+		--add-dir "$run_dir/tmp"
+		-c 'sandbox_workspace_write.exclude_slash_tmp=true'
+	)
+else
+	args+=(-s read-only)
+fi
+
+for image in ${images[@]+"${images[@]}"}; do
+	args+=(-i "$image")
+done
+
+status=0
+# "--" stops a multi-value -i from swallowing the stdin marker.
+printf '%s\n\n%s\n' "$preamble" "$task" |
+	codex "${args[@]}" -- - >"$run_dir/events.jsonl" 2>"$run_dir/stderr.log" ||
+	status=$?
+
+if [[ -s "$run_dir/last.md" ]]; then
+	cat "$run_dir/last.md"
+else
+	printf 'sol: no final message (exit %d); see %s/stderr.log\n' "$status" "$run_dir" >&2
+	tail -n 20 "$run_dir/stderr.log" >&2 || true
+	((status != 0)) || status=1
+fi
+exit "$status"

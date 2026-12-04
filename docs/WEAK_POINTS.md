@@ -119,3 +119,10 @@ Known problems in this repository. Tick an item when it is fixed.
       nothing), so a pin is entered by clicking it; Ctrl+h/j/k/l can't reach
       one from a pane. The pin headers and pane pin buttons use Herdr's shipped
       icons: an SVG in the linked nav folder didn't render.
+- [ ] `.git/config.worktree` enables non-cone sparse checkout with
+      `/*` + `!/*/` (only root files), yet no tracked file has the
+      skip-worktree bit. The full tree stays checked out, but adding a path
+      under a new top-level directory fails until it is added with
+      `git add --sparse` (or the stale sparse config is removed).
+- [ ] README says no agentic harness besides omp and OpenCode is installed,
+      while `nix/overlays/` also packages `claude-code` and `codex`.

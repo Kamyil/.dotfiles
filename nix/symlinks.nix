@@ -42,6 +42,7 @@ let
     ".omp/agent/skills" = "omp/agent/skills";
     ".omp/agent/mcp.json" = "omp/agent/mcp.json";
     ".omp/agent/themes" = "pi/agent/themes";
+    ".claude/skills/sol" = "claude/skills/sol";
     "second-brain/.obsidian.vimrc" = "obsidian/obsidian.vimrc";
   };
 
