@@ -1,6 +1,7 @@
 const THREADS_BAR = "terminals-bar-square-threads";
 const POSITION = "threads.tab_bar_position";
 const SPACING = "threads.spacing";
+const GIT_PROGRAMS = new Set(["lazygit", "git", "gh"]);
 // Compact is what scripts/herdr-app-setup writes. Comfortable widens every
 // gap and the window inset; the macOS window buttons move with the inset so
 // they keep their place in the spaces list's header.
@@ -124,14 +125,19 @@ export default class TerminalsBar extends TabDrag {
       const nvimPath = p?.program?.key === "nvim"
         ? p.title?.match(/^nvim: ((?:~)?\/.*)$/)?.[1] || p.cwd
         : null;
-      const parts = nvimPath?.split("/").filter(Boolean);
+      // Git tools name their repository the way Neovim names its folder, so two
+      // lazygit tabs read "front · volta" and "cms · volta", not the program twice.
+      const gitPath = GIT_PROGRAMS.has(p?.program?.key) ? p.cwd : null;
+      const path = nvimPath || gitPath;
+      const parts = path?.split("/").filter(Boolean);
       const leaf = parts?.pop();
       const parent = parts?.pop();
-      const pathLabel = leaf && parent ? `${leaf} · ${parent}` : leaf ?? nvimPath;
+      const pathLabel = leaf && parent ? `${leaf} · ${parent}` : leaf ?? path;
       // Remote prompts can replace the local SSH title after login.
       const sshAlias = p?.title?.match(/^ssh: ([a-zA-Z0-9_.-]+)$/)?.[1]
         || (p?.program?.key === "ssh" ? p.title?.match(/^[a-zA-Z0-9_.-]+@([a-zA-Z0-9_.-]+):/)?.[1] : null);
-      const detail = sshAlias || nvimPath || folder(p?.cwd);
+      const branch = gitPath && p.branch ? ` (${p.branch})` : "";
+      const detail = sshAlias || nvimPath || (folder(p?.cwd) + branch);
       const title = c.named ? c.name : sshAlias || pathLabel || p?.program?.name;
       const label = title ? `${index + 1} · ${title}` : `${index + 1}`;
       const hidden = c.panes - 1;
