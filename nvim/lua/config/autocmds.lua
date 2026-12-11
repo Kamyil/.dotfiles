@@ -91,6 +91,8 @@ wk.add({
   { '<leader>f', group = 'Find', icon = '󰍉' },
   { '<leader>ff', icon = '󰈞' },
   { '<leader>fw', icon = '󰈬' },
+  { '<leader>fF', icon = '󰈞' },
+  { '<leader>fW', icon = '󰈬' },
   { '<leader>fk', icon = '󰌌' },
 
   { '<leader>g', group = 'Git', icon = '󰊢' },

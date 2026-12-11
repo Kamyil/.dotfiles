@@ -158,10 +158,11 @@ require('lazy').setup({
         icon = 'nvim_web_devicons',
       },
       ui = {
-        -- Fyler applies the dotfiles filter to the root itself. Keep a
-        -- hidden working directory visible without exposing its children.
+        -- Show dotfiles. Fyler starts every switch enabled, so the only way
+        -- to show them by default is to drop the switch (`g.` then has
+        -- nothing to toggle).
         hidden_items = {
-          always_visible = { '^' .. vim.pesc(vim.fn.getcwd()) .. '$' },
+          switches = {},
         },
       },
       views = {

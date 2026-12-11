@@ -126,12 +126,29 @@ keymap('n', '<leader>ff', function()
 		require('fff').find_files()
 	end)
 end, { desc = '[F]ind [F]iles' })
--- keymap('n', '<leader>fF', fff.find_files, { desc = '[F]ind (ALL) [F]iles' })
 keymap('n', '<leader>fw', function()
 	run_from_edit_window(function()
 		require('fff').live_grep()
 	end)
 end, { desc = '[F]ind [W]ords' })
+-- fff always honours .gitignore, so the "everything" variants use fzf-lua
+-- with ignore files disabled (only .git itself stays excluded).
+keymap('n', '<leader>fF', function()
+	run_from_edit_window(function()
+		fzf_lua.files({
+			prompt = 'All Files> ',
+			cmd = 'fd --type f --hidden --no-ignore --exclude .git',
+		})
+	end)
+end, { desc = '[F]ind (ALL) [F]iles' })
+keymap('n', '<leader>fW', function()
+	run_from_edit_window(function()
+		fzf_lua.live_grep({
+			prompt = 'All Words> ',
+			rg_opts = '--hidden --no-ignore --glob=!.git/ --column --line-number --no-heading --color=always --smart-case --max-columns=4096 -e',
+		})
+	end)
+end, { desc = '[F]ind [W]ords (ALL files)' })
 keymap('n', '<leader>fk', fzf_lua.keymaps, { desc = '[F]ind [K]eymaps' })
 -- keymap('n', '<leader>fh', ':Pick help<CR>')
 
