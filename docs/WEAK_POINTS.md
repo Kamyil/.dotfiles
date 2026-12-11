@@ -133,3 +133,5 @@ Known problems in this repository. Tick an item when it is fixed.
       (gastownhall/beads, Dolt storage) dropped that flag, so every commit
       fails until the hooks are reinstalled with `bd hooks install` and the
       tracked `.beads/` data is migrated, or the hooks are removed.
+- [x] `nix/macos.nix` lists the `anomalyco/tap/hex` cask twice in
+      `homebrew.casks`; drop the second entry.

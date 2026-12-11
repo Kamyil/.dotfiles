@@ -340,6 +340,9 @@ in
               cask "requestly", args: { force: true }
               cask "keepassxc", args: { force: true }
               cask "balenaetcher", args: { force: true }
+              # Hand-installed copy is a different version than the cask, which blocks
+              # adoption; force replaces it, and the app's auto-update takes over.
+              cask "cap", args: { force: true }
             '';
             brews = [
               "sketchybar"
@@ -396,7 +399,6 @@ in
               "qgis"
               "betterdisplay"
               "hammerspoon"
-              "anomalyco/tap/hex"
               "protonvpn"
               "disk-drill"
               "drivedx"
