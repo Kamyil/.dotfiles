@@ -22,8 +22,8 @@ exec-on-workspace-change = [
     '/Users/kamil/.dotfiles/scripts/aerospace-follow-pip.sh'
 ]
 
-# Start AeroSpace at login
-start-at-login = true
+# OmniWM starts at login; AeroSpace stays installed as a manual fallback
+start-at-login = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = false

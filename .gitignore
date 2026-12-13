@@ -32,3 +32,7 @@ obsidian/plugins/obsidian-jira-issue/data.json
 obsidian/plugins/remember-cursor-position/cursor-positions.json
 obsidian/.trash/
 obsidian/**/._*
+
+# OmniWM regenerates its type definitions and default shell.
+omniwm/omniwm-config.d.luau
+omniwm/shell/

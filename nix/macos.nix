@@ -371,6 +371,8 @@ in
               "qmk-toolbox"
               "ytmdesktop-youtube-music"
               "aerospace"
+              # Primary WM; AeroSpace kept as fallback. Only one may run at a time.
+              "omniwm"
               "signal"
               "obsidian"
               "ghostty"
