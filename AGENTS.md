@@ -20,7 +20,7 @@
 - `nix/home/packages.nix`: shared user packages.
 - `nix/home/shell.nix`: shared Zsh integration, prompt, history, and Git configuration; `zsh/` owns live aliases and functions.
 - `nix/symlinks.nix`: authoritative common/Darwin/Linux repository link maps.
-- `nix/overlays/`: active local overlays only. `omp` and OpenCode are the supported coding harnesses; do not restore the separate `pi` or Codex packages.
+- `nix/overlays/`: active local overlays only. `omp`, OpenCode, Claude Code, and Codex are the supported coding harnesses (bump them with `scripts/update-harnesses`); do not restore the separate `pi` package.
 
 ## Live Symlink Rules
 

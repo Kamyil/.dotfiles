@@ -135,7 +135,7 @@ Known problems in this repository. Tick an item when it is fixed.
       tracked `.beads/` data is migrated, or the hooks are removed.
 - [x] `nix/macos.nix` lists the `anomalyco/tap/hex` cask twice in
       `homebrew.casks`; drop the second entry.
-- [ ] `AGENTS.md` says not to restore "the separate `pi` or Codex packages",
+- [x] `AGENTS.md` says not to restore "the separate `pi` or Codex packages",
       yet `nix/overlays/codex.nix` is wired into both hosts and the `sol`
       skill depends on the Codex CLI; the guideline should name Codex as a
       supported harness.
