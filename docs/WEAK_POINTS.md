@@ -126,7 +126,7 @@ Known problems in this repository. Tick an item when it is fixed.
       `git add --sparse` (or the stale sparse config is removed). It also
       makes `nix flake update` report a failed `git add` of `nix/flake.lock`,
       although the lock file itself is written.
-- [ ] README says no agentic harness besides omp and OpenCode is installed,
+- [x] README says no agentic harness besides omp and OpenCode is installed,
       while `nix/overlays/` also packages `claude-code` and `codex`.
 - [ ] The beads git hooks in `.git/hooks/` (`pre-commit`, `post-merge`) come
       from the old SQLite/JSONL bd and call `bd sync --flush-only`. bd 1.3.4

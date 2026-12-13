@@ -175,7 +175,7 @@ The package sets are intentionally split into common, macOS, and NixOS layers. â
 
 SQL work is intentionally handled inside Neovim with the Dadbod plugins. Harlequin and Rainfrog were tried and removed from the package sets.
 
-For agentic work, **oh-my-pi (`omp`) is the primary harness** and **OpenCode is the fallback**. No other agentic harness is installed by this flake.
+For agentic work, **oh-my-pi (`omp`) is the primary harness** and **OpenCode is the fallback**. Claude Code and Codex are also installed from local overlays; the `sol` skill calls Codex.
 
 ### macOS-specific
 
