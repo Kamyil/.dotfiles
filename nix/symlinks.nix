@@ -47,9 +47,7 @@ let
   };
 
   darwinLinks = {
-    ".config/sketchybar" = "sketchybar";
     ".config/aerospace" = "aerospace";
-    ".hammerspoon" = "hammerspoon";
   };
 
   linuxLinks = {

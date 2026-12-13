@@ -139,3 +139,6 @@ Known problems in this repository. Tick an item when it is fixed.
       yet `nix/overlays/codex.nix` is wired into both hosts and the `sol`
       skill depends on the Codex CLI; the guideline should name Codex as a
       supported harness.
+- [ ] Git has sparse checkout enabled (`/*`, `!/*/`: top-level files only),
+      yet every directory is checked out and tracked, so `git rm` of a
+      directory needs `--sparse`. Disable it or make the patterns match reality.

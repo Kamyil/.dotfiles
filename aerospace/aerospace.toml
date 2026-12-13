@@ -13,14 +13,13 @@ after-login-command = []
 # 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-    # 'exec-and-forget /opt/homebrew/opt/sketchybar/bin/sketchybar',
     # 'exec-and-forget /opt/homebrew/opt/borders/bin/borders active_color="glow(0xd943ff64)" inactive_color=0x20494d64 width=8.0'
 ]
 
 exec-on-workspace-change = [
     '/bin/bash',
     '-lc',
-    '/Users/kamil/.dotfiles/sketchybar/plugins/aerospace_trigger.sh; /Users/kamil/.dotfiles/scripts/aerospace-follow-pip.sh'
+    '/Users/kamil/.dotfiles/scripts/aerospace-follow-pip.sh'
 ]
 
 # Start AeroSpace at login
@@ -74,8 +73,6 @@ inner.horizontal = 10
 inner.vertical = 10
 
 # Per-monitor configuration for outer gaps
-# Bottom gap = 26px for sketchybar (matching waybar on NixOS)
-# Top gap = 0 (no gap needed at top since bar is at bottom)
 outer.top = [{monitor."PL2483H" = 15}, { monitor."LG HDR 4K" = 25 }, { monitor."Built-in Retina Display" = 5 }, 0]
 outer.right = [{monitor."PL2483H" = 35}, { monitor."LG HDR 4K" = 25 }, { monitor."Built-in Retina Display" = 10 }, 0]
 outer.bottom = [{monitor."PL2483H" = 15}, { monitor."LG HDR 4K" = 25 }, { monitor."Built-in Retina Display" = 10 }, 0]

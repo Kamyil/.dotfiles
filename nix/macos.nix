@@ -345,7 +345,6 @@ in
               cask "cap", args: { force: true }
             '';
             brews = [
-              "sketchybar"
               "jiratui"
               # Fully qualified: the moved steveyegge/beads tap also ships bd.
               "gastownhall/beads/bd"
@@ -368,15 +367,12 @@ in
               # godot-mono dependency; listed so bundle cleanup keeps it
               "dotnet-sdk"
               "stats"
-              "macs-fan-control"
               "utm"
               "qmk-toolbox"
               "ytmdesktop-youtube-music"
               "aerospace"
               "signal"
               "obsidian"
-              "font-sketchybar-app-font"
-              "eqmac"
               "ghostty"
               "postman"
               "beekeeper-studio"
@@ -397,8 +393,6 @@ in
               "affinity"
               "native-access"
               "qgis"
-              "betterdisplay"
-              "hammerspoon"
               "protonvpn"
               "disk-drill"
               "drivedx"

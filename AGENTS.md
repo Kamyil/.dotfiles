@@ -26,7 +26,7 @@
 
 - Add repository-backed links only in `nix/symlinks.nix`.
 - Use `commonLinks` only when the app/config is valid on both systems.
-- Darwin-only examples: Aerospace, SketchyBar, Hammerspoon, cmux.
+- Darwin-only examples: Aerospace, cmux.
 - Linux-only examples: Hyprland, Waybar, Walker, Omarchy.
 - `nix/home/links.nix` must use `mkOutOfStoreSymlink`; never use `force = true`.
 - Matching real files and links already pointing into `~/.dotfiles` may be adopted.
