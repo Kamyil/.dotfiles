@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Bump every coding-harness overlay to its newest release in one go.
+#
+# Each harness keeps its own updater (scripts/update-<name>-overlay.sh), which
+# resolves "latest" from upstream release metadata and refreshes every platform
+# hash. This wrapper runs them all, reports version changes, and validates the
+# flake. It never rebuilds the system; apply the result with `nrs`.
+
+set -euo pipefail
+
+all_harnesses=(claude-code codex omp opencode)
+
+usage() {
+  cat <<USAGE
+Usage: scripts/update-harnesses [harness...]
+
+Updates the named harness overlays (default: all) to their latest release.
+Harnesses: ${all_harnesses[*]}
+USAGE
+}
+
+case "${1:-}" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [[ $# -gt 0 ]]; then
+  harnesses=("$@")
+else
+  harnesses=("${all_harnesses[@]}")
+fi
+
+overlay_version() {
+  sed -nE 's/^ *version = "([^"]+)";.*/\1/p' "${repo_root}/nix/overlays/$1.nix" | head -n 1
+}
+
+changes=()
+failures=()
+
+for harness in "${harnesses[@]}"; do
+  updater="${repo_root}/scripts/update-${harness}-overlay.sh"
+  if [[ ! -x "$updater" ]]; then
+    printf 'Unknown harness: %s (expected one of: %s)\n' "$harness" "${all_harnesses[*]}" >&2
+    failures+=("$harness")
+    continue
+  fi
+
+  before="$(overlay_version "$harness")"
+  printf '\n==> %s (current %s)\n' "$harness" "$before"
+  if "$updater" latest; then
+    after="$(overlay_version "$harness")"
+    if [[ "$before" == "$after" ]]; then
+      changes+=("${harness}: ${after} (already latest)")
+    else
+      changes+=("${harness}: ${before} -> ${after}")
+    fi
+  else
+    failures+=("$harness")
+  fi
+done
+
+printf '\n==> Validating flake\n'
+if ! nix flake check --no-build "${repo_root}/nix"; then
+  failures+=("nix flake check")
+fi
+
+printf '\nSummary:\n'
+for change in "${changes[@]}"; do
+  printf '  %s\n' "$change"
+done
+
+if [[ ${#failures[@]} -gt 0 ]]; then
+  printf 'Failed: %s\n' "${failures[*]}" >&2
+  exit 1
+fi
+
+printf '\nReview with: git diff nix/overlays — then apply with nrs.\n'
