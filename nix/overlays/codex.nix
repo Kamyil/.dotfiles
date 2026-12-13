@@ -1,7 +1,7 @@
 # Codex CLI release binaries for the supported macOS and NixOS hosts.
 final: prev:
 let
-  version = "0.172.0";
+  version = "0.177.4";
   platform =
     if prev.stdenv.hostPlatform.system == "aarch64-darwin" then
       "aarch64-apple-darwin"
@@ -10,12 +10,12 @@ let
     else
       throw "codex overlay: unsupported system ${prev.stdenv.hostPlatform.system}";
   hashes = {
-    aarch64-apple-darwin = "sha256-vRIfir1rKLP8R22gSjSOJag+ie2hnTkQf2j46WYFMJI=";
-    x86_64-unknown-linux-musl = "sha256-ojQqj39o8Ii+MGIMz+nLhBYsk6a1YXeFWWHNo+1r45I=";
+    aarch64-apple-darwin = "sha256-PkPsZb8wb/YyY5xo3aO+hWmrrkiImOWsMv0z3a8DOPE=";
+    x86_64-unknown-linux-musl = "sha256-zn+TXVfEL4XleQYtozcF6ZvR+I3RdNKr2GbbB35j0iw=";
   };
   hostHashes = {
-    aarch64-apple-darwin = "sha256-6rJPiObiDIgdjBG39w7iIP0ZqUxYbsa86tEqIOAstuQ=";
-    x86_64-unknown-linux-musl = "sha256-ILCkvPMyQVpZl5FMlD0Er2w2J68MN5/b9lQAVQ41K7Q=";
+    aarch64-apple-darwin = "sha256-+e4QJAGXuX5qCbp/bQKg1OtVrsi1aFCDeyCu778Bl5U=";
+    x86_64-unknown-linux-musl = "sha256-zvJdfAlTbuXPdYTo+wrORcjqWJB5kZxvzcHcypqBkK4=";
   };
 in
 {
