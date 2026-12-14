@@ -1,5 +1,5 @@
 --!strict
--- Hand-written OmniWM behaviour ported from aerospace/aerospace.toml.
+-- Hand-written OmniWM behaviour (ported from the retired AeroSpace config).
 -- settings.luau is OmniWM-owned (the Settings window edits it in place);
 -- keep custom logic here. Bindings in this file win over Settings chords.
 

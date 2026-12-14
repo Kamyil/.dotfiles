@@ -182,7 +182,7 @@ For agentic work, **oh-my-pi (`omp`) is the primary harness** and **OpenCode is 
 | Role | Tool(s) | Linux/NixOS counterpart |
 | --- | --- | --- |
 | System integration | nix-darwin | NixOS modules (`nix/nixos.nix`, `nixos/configuration.nix`) |
-| Window manager / compositor | OmniWM (`omniwm/`); Aerospace kept as fallback, only one runs at a time | Hyprland |
+| Window manager / compositor | OmniWM (`omniwm/`) | Hyprland |
 | Desktop shell / status bar | macOS menu bar | Quickshell |
 | Terminal apps | Kitty, WezTerm, Ghostty, Alacritty | Alacritty, Kitty, WezTerm (shared where enabled) |
 | Virtualization | OrbStack, QEMU, UTM | QEMU, Podman, Docker |
@@ -201,7 +201,7 @@ Blender is installed through the Homebrew cask on macOS and the Linux Home Manag
 
 | Role | Tool(s) | macOS counterpart |
 | --- | --- | --- |
-| Desktop compositor | Hyprland | Aerospace |
+| Desktop compositor | Hyprland | OmniWM |
 | Desktop shell and launcher | Quickshell, Vicinae (`Super+Space`, Home Manager `programs.vicinae` from the upstream flake), Walker and Elephant for Omarchy menus | Vicinae |
 | Desktop notifications | Dunst | macOS Notification Center |
 | Lock screen and idle desktop | Hyprlock, Hypridle | macOS screen lock / system behavior |

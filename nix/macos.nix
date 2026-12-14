@@ -277,7 +277,7 @@ in
               expose-animation-duration = 0.1;
               launchanim = false;
               mineffect = "scale";
-              # AeroSpace expects stable workspace order.
+              # Keep native Spaces in a stable order.
               mru-spaces = false;
               show-recents = false;
               tilesize = 48;
@@ -296,7 +296,7 @@ in
               NSDocumentSaveNewDocumentsToCloud = false;
               NSWindowResizeTime = 0.001;
             };
-            # AeroSpace owns tiling; disable the competing built-in window manager.
+            # OmniWM owns tiling; disable the competing built-in window manager.
             WindowManager = {
               GloballyEnabled = false;
               EnableStandardClickToShowDesktop = false;
@@ -370,8 +370,7 @@ in
               "utm"
               "qmk-toolbox"
               "ytmdesktop-youtube-music"
-              "aerospace"
-              # Primary WM; AeroSpace kept as fallback. Only one may run at a time.
+              # Tiling window manager; live config in omniwm/.
               "omniwm"
               "signal"
               "obsidian"

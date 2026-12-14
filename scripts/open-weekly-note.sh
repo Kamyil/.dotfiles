@@ -5,14 +5,8 @@ WEEKLY_DIR="$SECOND_BRAIN/weekly"
 YEAR=$(date +%G)
 WEEK=$(date +%V)
 WEEK_FILE="$WEEKLY_DIR/$YEAR-W$WEEK.md"
+# omniwm/init.luau focuses an existing window with this title before running the script.
 WINDOW_TITLE="weekly-note"
-
-existing_window=$(aerospace list-windows --all | grep "$WINDOW_TITLE" | head -1 | awk '{print $1}')
-
-if [[ -n "$existing_window" ]]; then
-    aerospace focus --window-id "$existing_window"
-    exit 0
-fi
 
 mkdir -p "$WEEKLY_DIR"
 

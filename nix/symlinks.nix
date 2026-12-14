@@ -47,7 +47,6 @@ let
   };
 
   darwinLinks = {
-    ".config/aerospace" = "aerospace";
     ".config/omniwm" = "omniwm";
   };
 
