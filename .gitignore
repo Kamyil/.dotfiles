@@ -33,6 +33,8 @@ obsidian/plugins/remember-cursor-position/cursor-positions.json
 obsidian/.trash/
 obsidian/**/._*
 
-# OmniWM regenerates its type definitions and default shell.
+# OmniWM regenerates its type definitions and managed default shell.
 omniwm/omniwm-config.d.luau
-omniwm/shell/
+omniwm/shell/default/
+omniwm/shell/omniwm.d.luau
+omniwm/shell/.luaurc
