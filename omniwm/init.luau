@@ -70,3 +70,41 @@ omniwm.rule({
     titleSubstring = weekly_note_title,
     layout = "float",
 })
+
+-- Picture in Picture follows the active workspace. OmniWM only leaves PiP
+-- unmanaged for English titles in a fixed browser list, so Helium's Polish
+-- "Obraz w obrazie" is otherwise parked with its workspace.
+local pip_title_patterns = {
+    "^[Pp]icture[ -][Ii]n[ -][Pp]icture$",
+    "^Obraz w obrazie$",
+}
+
+local function is_pip_title(title: string?): boolean
+    if not title then
+        return false
+    end
+    for _, pattern in pip_title_patterns do
+        if string.find(title, pattern) then
+            return true
+        end
+    end
+    return false
+end
+
+omniwm.rule({
+    bundleId = "net.imput.helium",
+    titleRegex = "^(Obraz w obrazie|Picture[ -]in[ -][Pp]icture)$",
+    layout = "float",
+})
+
+omniwm.on("workspace.active", function(event)
+    local target = event.name or event.id
+    if not target then
+        return
+    end
+    for _, window in event.windows or {} do
+        if is_pip_title(window.title) and window.workspace ~= target and window.workspace ~= event.id then
+            omniwm.dispatch("window", "move-to-workspace", window.id, target)
+        end
+    end
+end, { reads = { "windows" } })
