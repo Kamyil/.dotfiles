@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print Claude Code and Codex plan usage as JSON.
+"""Print selected plan usage as JSON (defaults to Claude Code and Codex).
 
 {updated, providers: [{id, name, plan, limits: [{label, percent, resets}], error}]}
 `updated` and `resets` are epoch milliseconds; `percent` is 0-100 used. The
@@ -9,8 +9,9 @@ Claude Code: the usage endpoint behind its /usage, with the OAuth token Claude
 Code keeps in ~/.claude/.credentials.json (macOS: the login keychain). The
 token is only read, never refreshed: Claude Code refreshes it itself, and a
 refresh here would rotate the refresh token from under it.
-Codex: `omp usage`, signed in through omp.
+Codex and OpenCode Go: `omp usage`, using accounts configured in omp.
 """
+import argparse
 import json
 import shutil
 import subprocess
@@ -28,7 +29,7 @@ CLAUDE_WINDOWS = [
     ("seven_day_opus", "Week · Opus"),
     ("seven_day_sonnet", "Week · Sonnet"),
 ]
-CODEX_WINDOWS = {"5h": "5h", "7d": "Week"}
+OMP_WINDOWS = {"5h": "5h", "7d": "Week", "monthly": "Month"}
 
 
 def millis(iso):
@@ -77,21 +78,22 @@ def claude_usage():
     return result
 
 
-def codex_usage():
-    result = {"id": "codex", "name": "Codex", "plan": "", "limits": [], "error": None}
+def omp_usage(provider, id, name):
+    result = {"id": id, "name": name, "plan": "", "limits": [], "error": None}
     try:
         if not shutil.which("omp"):
             raise RuntimeError("omp not found")
         process = subprocess.run(
-            ["omp", "usage", "--json", "--provider", "openai-codex"], capture_output=True, text=True, timeout=45
+            ["omp", "usage", "--json", "--provider", provider], capture_output=True, text=True, timeout=45
         )
         if process.returncode != 0:
             raise RuntimeError(process.stderr.strip().splitlines()[-1] if process.stderr.strip() else "omp usage failed")
         reports = json.loads(process.stdout).get("reports") or []
         if not reports:
-            raise RuntimeError("not signed in to Codex in omp")
+            raise RuntimeError(f"No {name} usage report; check your account in omp")
         report = reports[0]
-        result["plan"] = (report.get("metadata") or {}).get("planType") or ""
+        plan = (report.get("metadata") or {}).get("planType") or ""
+        result["plan"] = plan if plan != name else ""
         for limit in report.get("limits") or []:
             window = limit.get("window") or {}
             fraction = (limit.get("amount") or {}).get("usedFraction")
@@ -99,16 +101,32 @@ def codex_usage():
                 continue
             result["limits"].append(
                 {
-                    "label": CODEX_WINDOWS.get(window.get("id")) or window.get("label") or "Limit",
+                    "label": OMP_WINDOWS.get(window.get("id")) or window.get("label") or "Limit",
                     "percent": round(float(fraction) * 100, 1),
                     "resets": window.get("resetsAt"),
                 }
             )
+        if not result["limits"]:
+            raise RuntimeError(f"{name} usage limits unavailable")
     except Exception as error:
         result["error"] = str(error) or type(error).__name__
     return result
 
 
-with ThreadPoolExecutor() as pool:
-    providers = [future.result() for future in [pool.submit(claude_usage), pool.submit(codex_usage)]]
-json.dump({"updated": int(time.time() * 1000), "providers": providers}, sys.stdout)
+if __name__ == "__main__":
+    fetch = {
+        "claude": claude_usage,
+        "codex": lambda: omp_usage("openai-codex", "codex", "Codex"),
+        "opencode-go": lambda: omp_usage("opencode-go", "opencode-go", "OpenCode Go"),
+    }
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("providers", nargs="*", metavar="provider", help=", ".join(fetch))
+    args = parser.parse_args()
+    ids = list(dict.fromkeys(args.providers or ["claude", "codex"]))
+    for id in ids:
+        if id not in fetch:
+            parser.error(f"unknown provider: {id}")
+    with ThreadPoolExecutor(max_workers=len(ids)) as pool:
+        futures = [pool.submit(fetch[id]) for id in ids]
+        providers = [future.result() for future in futures]
+    json.dump({"updated": int(time.time() * 1000), "providers": providers}, sys.stdout)
