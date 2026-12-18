@@ -6,8 +6,8 @@
 // key commands reach shown mods only.
 // Ctrl+f ("nav.scrollback"): the GUI has no copy mode, so open the focused
 // terminal's screen and history read-only in nvim, zoomed over its tab.
-// Ctrl+Shift+G/F/S ("nav.git", "nav.shell", "nav.brain"): floating lazygit,
-// a floating shell and the second-brain space (floats.js).
+// Ctrl+Shift+G/F/S ("nav.git", "nav.shell", "nav.brain"): LazyGit GPUI (or
+// floating lazygit), a floating shell and the second-brain space (floats.js).
 // Ctrl+Shift+N ("nav.transcript"): the experimental transcript mod beside the
 // focused pane, rendering that agent's session as Markdown.
 // Ctrl+Shift+P / Ctrl+Shift+O ("nav.pin", "nav.pin-global"): a shell pinned
@@ -82,6 +82,15 @@ export default class Nav extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const dir = await nextCommand();
+        if (dir === "preview-alerts") {
+          cx.spawn(async (cx) => {
+            for (const [level, title] of [["success", "Build complete"], ["info", "New thread"], ["warning", "Review requested"], ["error", "Build failed"]]) {
+              notify({ level, title, body: "Test notification · Click to dismiss", timeout: 16000 });
+              await cx.sleep(850);
+            }
+          });
+          continue;
+        }
         if (dir === "transcript") {
           run("pane.split", { direction: "right", mod: "transcript" });
           continue;

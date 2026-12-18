@@ -2,7 +2,8 @@
 // keys.json binds "nav.git" (Ctrl+Shift+G), "nav.shell" (Ctrl+Shift+F) and
 // "nav.brain" (Ctrl+Shift+S); main.js hands those commands here.
 //
-// - git: lazygit in a large dialog, in the focused terminal's repo. The key
+// - git: open native LazyGit GPUI when installed locally. Otherwise run lazygit
+//   in a large dialog, in the focused terminal's repo. In that mode, the key
 //   hides it and lazygit keeps running; a later press reopens the same one
 //   while the repo is unchanged. Esc at lazygit's top level (and q) quits it
 //   (lazygit-float.yml, merged over ~/.config/lazygit/config.yml), and the
@@ -50,6 +51,20 @@ async function repoRoot(at) {
   return r && r.code === 0 ? r.stdout.trim() : at.cwd;
 }
 
+async function openGitDesktop(at) {
+  if (at.machine) return false;
+  const dir = `${home()}/.local/share/lazygit-gpui`;
+  const script = [
+    'test -x "$1/lazygit-gpui" && test -x "$1/lazygit-backend" || exit 127',
+    'test "$(git rev-parse --is-inside-work-tree)" = true || exit 1',
+    'nohup "$1/lazygit-gpui" "$1/lazygit-backend" "$PWD" >"$1/launch.log" 2>&1 </dev/null &',
+  ].join("\n");
+  const r = await exec("sh", ["-c", script, "nav.git", dir], { cwd: at.cwd });
+  if (r.code === 127) return false;
+  if (r.code !== 0) throw new Error(r.stderr.trim() || "The focused folder is not a Git worktree.");
+  return true;
+}
+
 async function floatOpen() {
   const r = await exec("herdr-app", ["status"]).catch(() => null);
   if (!r || r.code !== 0) return false;
@@ -90,6 +105,7 @@ const FLOATS = {
 export async function toggleFloat(name) {
   const spec = FLOATS[name];
   const at = here();
+  if (name === "git" && await openGitDesktop(at)) return;
   const slot = spec.slot(at);
   let rec = state()[slot];
   // One float at a time: the key closes whichever is open, and toggles its own.

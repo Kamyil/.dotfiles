@@ -38,7 +38,7 @@ flowchart TD
 - **Shared:** shell tools, Home Manager packages, live Zsh code under `zsh/`, and links to root-level configs.
 - **Local overlays:** packages for `opencode`, `omp`, `claude-code`, and `codex` in `nix/overlays/`. Bump every harness to its latest release with [`scripts/update-harnesses`](scripts/update-harnesses) (optionally name a subset, e.g. `scripts/update-harnesses codex omp`); it runs the per-harness updaters `scripts/update-{opencode,omp,claude-code,codex}-overlay.sh` (each also usable alone with `<version|latest>`, refreshing every platform hash) and then `nix flake check --no-build`. The Codex updater refreshes both CLI and code-mode host hashes for every supported platform before writing the overlay.
 - **Herdr app and core:** release-binary packages in [`nix/packages/herdr-app.nix`](nix/packages/herdr-app.nix) and [`nix/packages/herdr-core.nix`](nix/packages/herdr-core.nix). Bump them with `scripts/update-herdr-packages.sh <app|core> <version|latest>`, or `scripts/update-herdr-packages.sh all` for both at latest.
-  After installing a new app release, launch it once to refresh its bundled mods, then rerun [`scripts/herdr-app-setup`](scripts/herdr-app-setup) to regenerate the custom layouts and mods.
+  After installing a new app release, launch it once to refresh its bundled mods, then rerun [`scripts/herdr-app-setup`](scripts/herdr-app-setup) to regenerate the custom layouts and mods. All four custom layouts use [color-coded notifications](herdr-app/mods/alerts) and the [minimized terminal shelf](herdr-app/mods/nav/shelf.js).
   On macOS, Threads uses Herdr's native window blur behind the tab strip and panel gaps; tabs, sidebar panels, and terminals stay opaque.
   Threads uses the Oh My Pi session name for tab titles, without the run-state glyph. Manual Herdr tab names take precedence.
 
@@ -133,8 +133,7 @@ overwrite or delete `~/passwords.kdbx`, or change KeePassXC's saved history.
 Remove stale recent-file entries after checking their contents.
 
 Avoid editing from both computers at once. Automatic mounting does not
-resolve concurrent edits. Keep versioned backups on the Pi; this client
-configuration does not install a server backup job.
+resolve concurrent edits.
 
 ## Repository layout
 

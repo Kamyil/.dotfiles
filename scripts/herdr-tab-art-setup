@@ -77,6 +77,14 @@ def prepare(home):
         effects[source_path.stem] = path
         copies.append((home / path, data))
     assets["__effects"] = effects
+    status = {}
+    for source_path in sorted((REPO / "herdr-app/status").glob("*.svg")):
+        data = source_path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()[:12]
+        path = f"cards/illustrated/status-{source_path.stem}-{digest}.svg"
+        status[source_path.stem] = path
+        copies.append((home / path, data))
+    assets["__status"] = status
     module = runpy.run_path(str(REPO / "scripts/herdr-program-icons-build"))["render"]()
     spaces_mod = home / "mods/spaces-square-threads"
     if spaces_mod.is_dir():

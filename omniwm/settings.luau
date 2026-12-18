@@ -105,7 +105,7 @@ local settings: OmniWMSettings = {
             green = 0.3098,
             red = 1.0000,
         },
-        enabled = true,
+        enabled = false,
         glow = {
             color = {
                 alpha = 1,
@@ -135,7 +135,7 @@ local settings: OmniWMSettings = {
         },
         inactiveWindowDimming = {
             direction = "dark",
-            enabled = false,
+            enabled = true,
             strength = 0.05,
         },
         width = 1,
@@ -171,11 +171,11 @@ local settings: OmniWMSettings = {
         crossesMonitorAtEdge = true,
         edgeNavigationEnabled = true,
         edgeNavigationInterval = 1.5,
-        followsMouse = false,
+        followsMouse = true,
         followsMouseOnlyFullyVisible = false,
-        followsWindowToMonitor = false,
+        followsWindowToMonitor = true,
         lockModifier = "off",
-        moveCrossesMonitorAtEdge = false,
+        moveCrossesMonitorAtEdge = true,
         moveMouseToFocusedWindow = false,
         parkingEdgeMasksEnabled = true,
         raiseOnMouseFocus = false,
@@ -200,8 +200,8 @@ local settings: OmniWMSettings = {
         hyperKeyModifiers = "Control+Option+Shift+Command",
         ipcEnabled = false,
         pausePalettePasteDuringSecureInput = true,
-        preventSleepEnabled = false,
-        restoreReopenedAppWindows = false,
+        preventSleepEnabled = true,
+        restoreReopenedAppWindows = true,
         showSecureInputExplanation = true,
         slideWorkspaceSwitches = false,
         systemHyperTrigger = "None",
@@ -1339,8 +1339,26 @@ local settings: OmniWMSettings = {
         widthPercent = 50,
     },
     routing = {
-        arrangements = {},
-        mode = "macOS",
+        arrangements = {
+            {
+                id = "207836F5-68F0-4970-83F9-62051BB37B1C",
+                monitors = {
+                    {
+                        gridColumn = 0,
+                        gridRow = 0,
+                        monitorDisplayUUID = "CE61097D-8076-4DAC-B1D5-0E74660F56F5",
+                        monitorName = "PL2483H",
+                    },
+                    {
+                        gridColumn = 0,
+                        gridRow = 1,
+                        monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
+                        monitorName = "Built-in Retina Display",
+                    },
+                },
+            },
+        },
+        mode = "custom",
     },
     scratchpads = {
         labels = {},
@@ -1356,11 +1374,11 @@ local settings: OmniWMSettings = {
     },
     statusBar = {
         enabled = true,
-        showAppNames = false,
+        showAppNames = true,
         showIcon = true,
-        showLayout = false,
-        showWorkspaceName = false,
-        useWorkspaceId = false,
+        showLayout = true,
+        showWorkspaceName = true,
+        useWorkspaceId = true,
     },
     statusMenu = {
         hiddenControls = {},
@@ -1421,6 +1439,7 @@ local settings: OmniWMSettings = {
                 type = "main",
             },
             name = "1",
+            displayName = "1",
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",

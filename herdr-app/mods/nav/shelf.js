@@ -282,17 +282,19 @@ function setPeek(address, entered, cx) {
   });
 }
 
-const CHIP_WIDTH = 208;
-const CHIP_HEIGHT = 38;
+const CHIP_WIDTH = 272;
+const CHIP_HEIGHT = 50;
 
-function chipScenery(art, shell, label) {
-  const frame = div().absolute().inset_0().rounded(7).overflow_hidden();
-  if (!art.background) return frame.bg(art.color + "22");
-  const height = CHIP_WIDTH * (shell ? 42 : 84) / 180;
-  return frame
-    .child(image(art.background).absolute().left(0).top((CHIP_HEIGHT - height) / 2).w(CHIP_WIDTH).h(height))
-    .child(div().absolute().inset_0().bg("#080b1255"))
-    .child(image(label).absolute().inset_0().size_full());
+// Keep the bright end of the panorama in its own tile, clear of the title.
+function chipPortrait(program, art, accent, t) {
+  const height = CHIP_HEIGHT - 2;
+  const width = height * 180 / (program?.key === "shell" ? 42 : 84);
+  return h_flex().relative().flex_none().w(56).h(height).overflow_hidden()
+    .items_center().justify_center().bg(accent + "40")
+    .when(Boolean(art?.background), (el) => el.child(
+      image(art.background).absolute().right(0).top(0).w(width).h(height)))
+    .child(h_flex().relative().size(32).rounded(9).items_center().justify_center()
+      .bg("#0a1024de").border_1().border_color(accent + "99").child(icon(program, t, 22)));
 }
 
 export function shelf() {
@@ -323,27 +325,32 @@ export function shelf() {
     if (peek?.address === address) shown = { term, title };
     const key = term.program?.key;
     const art = scenery.programs?.[key === "nh" ? "nix" : key];
-    chips.push(h_flex().id(`min-${address}`).relative().items_center().w(CHIP_WIDTH).h(CHIP_HEIGHT).rounded(7)
-      .cursor_pointer().text_size(13).text_color(art ? "#f2f4f8" : t.foreground)
-      .bg(art ? "#10151e" : t.raised).border_1().border_color(art ? art.color + "55" : t.border)
-      .hover((s) => s.bg(t.hover).border_color(art?.color ?? t.accent))
+    const accent = { omp: "#70e5ff", pi: "#dbabff", shell: "#72efbe" }[key]
+      ?? (art?.color === "#cbd8e5" ? "#b3a5ff" : art?.color ?? "#83ccff");
+    const label = term.program?.name || key || "Terminal";
+    chips.push(h_flex().id(`min-${address}`).items_center().w(CHIP_WIDTH).h(CHIP_HEIGHT)
+      .rounded(9).overflow_hidden().cursor_pointer().bg("#10162a")
+      .border_1().border_color(accent + "88")
+      .hover((s) => s.bg("#242e49").border_color(accent))
       .on_hover((entered, cx) => setPeek(address, entered, cx))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => {
         setPeek(address, false, cx);
         show(address);
       })
-      .when(Boolean(art), (el) => el.child(chipScenery(art, key === "shell", scenery.label)))
-      .child(h_flex().relative().w_full().items_center().gap(8).pl(10).pr(art?.background ? 30 : 10)
-        .child(icon(term.program, t, 17))
-        .child(div().flex_1().min_w(0).truncate().font_semibold().child(title))));
+      .child(chipPortrait(term.program, art, accent, t))
+      .child(v_flex().flex_1().min_w(0).h_full().justify_center().px(10).bg(accent + "12")
+        .child(h_flex().items_center().gap(6).text_color(accent).text_size(11).font_semibold()
+          .child(div().flex_1().min_w(0).truncate().child(label.toUpperCase()))
+          .child(div().flex_none().child("↗")))
+        .child(div().truncate().text_size(13).font_semibold().text_color("#f8faff").child(title))));
   }
   // The hovered chip went away (space switch, terminal ended): drop its peek.
   if (peek && !shown) peek = null;
   if (!chips.length) return div();
   const lines = shown ? peek.lines : [];
   // Herdr already insets floating blocks 12px and frames them with 5px vertically.
-  return v_flex().items_end().gap(2).my(-5)
+  return v_flex().items_end().gap(5).my(-5)
     .when(lines.length > 0, (col) => col.child(v_flex().w(380).rounded(8).overflow_hidden()
       .bg(t.background).border_1().border_color(t.border).shadow_md()
       .child(h_flex().h(24).px(8).gap(6).items_center().bg(t.chrome ?? t.raised)

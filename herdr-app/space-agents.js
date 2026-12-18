@@ -3,14 +3,17 @@
 // before the ahead/behind counts. scripts/herdr-app-setup copies this into
 // mods/spaces-square-threads as agents.js.
 //
-// The icon uses the tab catalog's normalized mark and color, with a status dot: yellow
-// working, green idle or done, red blocked (waiting on you). Hovering names
-// its thread (the agent's terminal title) and status; clicking goes to it.
-import { div } from "gpui-kit";
+// The icon uses the tab catalog's normalized mark and color, with a status badge
+// (herdr-app/status/*.svg, copied in beside this file): a yellow spinner while
+// working, a red cross when blocked (waiting on you), a green check when idle or
+// done. Hovering names its thread (the agent's terminal title) and status;
+// clicking goes to it.
+import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, run } from "herdr";
 import { programIcon } from "./program-icons.js";
 
+const BADGES = "mods/spaces-square-threads";
 const STATUS = { working: "working", blocked: "needs you", done: "done", idle: "idle" };
 // Leading spinner and status glyphs some agents put in their title.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
@@ -35,7 +38,13 @@ function threadName(p) {
 
 export function agentMarks(list, t, id) {
   if (!list?.length) return null;
-  const dot = { working: t.ansi3, blocked: t.ansi1 };
+  // Cut out of the mark by a ring of the sidebar's colour, like the machine badges.
+  const badge = (status) => {
+    const [name, color] = status === "working" ? ["working", t.ansi3] : status === "blocked" ? ["blocked", t.ansi1] : ["done", t.ansi2];
+    const icon = svg(`${BADGES}/status-${name}.svg`).size(9).text_color(color);
+    return div().absolute().bottom(-3).right(-4).p(1).rounded(6).bg(t.chrome)
+      .child(name === "working" ? icon.spin(900) : icon);
+  };
   return h_flex().flex_none().gap(5).items_center().children(list.map((p) => {
     const pr = p.program;
     const glyph = programIcon(pr.key, 13, { ...pr, color: pr.color ?? t.foreground });
@@ -49,6 +58,6 @@ export function agentMarks(list, t, id) {
         run("pane.focus", { pane: p.pane });
       })
       .child(glyph)
-      .child(div().absolute().bottom(-1).right(-2).size(5).rounded(0).bg(dot[p.status] ?? t.ansi2));
+      .child(badge(p.status));
   }));
 }

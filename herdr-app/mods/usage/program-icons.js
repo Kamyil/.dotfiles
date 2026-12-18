@@ -34,7 +34,7 @@ const PROGRAM_ICONS = {
   },
   "bun": {
     "icon": "cards/illustrated/icon-6590aae03254.svg",
-    "color": "#8fda7f"
+    "color": "#f5dfbd"
   },
   "caddy": {
     "icon": "cards/illustrated/icon-226f1f51f453.svg",
@@ -382,8 +382,9 @@ const PROGRAM_ICONS = {
     "color": "#e0c280"
   },
   "python": {
-    "icon": "cards/illustrated/icon-35df9cf2cefb.svg",
-    "color": "#e0c280"
+    "icon": "cards/illustrated/icon-4f1cba8c2e0a.png",
+    "color": "#3776ab",
+    "multicolor": true
   },
   "qoder": {
     "icon": "cards/illustrated/icon-9db18bf6cfb0.svg",
@@ -414,8 +415,8 @@ const PROGRAM_ICONS = {
     "color": "#e0c280"
   },
   "shell": {
-    "icon": "cards/illustrated/icon-78af2d30517a.svg",
-    "color": "#c8b1ef"
+    "icon": "cards/illustrated/icon-ad4df5097a78.svg",
+    "color": "#b5bac2"
   },
   "sqlite3": {
     "icon": "cards/illustrated/icon-ac5e690217d7.svg",
@@ -423,7 +424,7 @@ const PROGRAM_ICONS = {
   },
   "ssh": {
     "icon": "cards/illustrated/icon-c342ecc142d1.svg",
-    "color": "#8cdba8"
+    "color": "#77dbe8"
   },
   "supabase": {
     "icon": "cards/illustrated/icon-856f5843bfd1.svg",

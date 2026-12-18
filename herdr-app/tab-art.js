@@ -36,9 +36,15 @@ function tabMark(program, size) {
   return div().w(size).h(size);
 }
 
-const statusDot = (t, status, size, edge = 0) => status && status !== "idle"
-  ? div().absolute().top(edge).right(edge).w(size).h(size).rounded_full().border_1().border_color(C.tray).bg(t[status])
-  : null;
+// The sidebar's status badges (herdr-app/status): a spinner while working, a
+// cross when it needs you, a check when done; idle shows nothing.
+const statusDot = (t, status, size, edge = 0) => {
+  const path = status && status !== "idle" ? TAB_ART.__status[status] : null;
+  if (!path) return null;
+  const icon = svg(path).w(size).h(size).text_color(t[status]);
+  return div().absolute().top(edge).right(edge).p(1).rounded_full().bg(C.tray)
+    .child(status === "working" ? icon.spin(900) : icon);
+};
 
 const CREW_SHOWN = 2;
 // Side by side, not overlapping: a later mark would cover the earlier one's dot.

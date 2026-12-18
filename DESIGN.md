@@ -16,7 +16,7 @@ height is half the portrait concept: 42 logical pixels.
   its own status dot after the big mark, 2px apart (never overlapping: a later
   badge would hide the earlier dot); two at most, then `+N`. Never split the
   scenery between harnesses.
-- `herdr-app/threads-tab-bar.js`: live label and close button, gold selected
+- `herdr-app/threads-tab-bar.js`: live label and close button,
   identical 1px slate frames (`#333d4c`) in every state. No active gold border or
   state-dependent border width. Foreground content shares one vertically centered
   flex row with a 16px label line height; there are no guessed text top offsets.
@@ -28,7 +28,7 @@ height is half the portrait concept: 42 logical pixels.
   prompt mark instead of painted scenery.
 - `scripts/herdr-tab-art-setup`: source adapters, content-addressed asset install,
   52px layout block (42px tab + tray/outer space), rollback and native scroll
-  handle. It preserves the shared upstream drag implementation except its height.
+  handle. It preserves the shared upstream drag implementation except its height and zero tray padding.
 - `herdr-app/artwork/catalog.json`: all 121 program-to-glyph/scene/color mappings;
   generic `program` and `agent` fallback keys remain with upstream `tile()`.
 - `herdr-app/artwork/effects`: graphite alpha overlays for label contrast and
@@ -49,6 +49,12 @@ terminal behavior. No extra animation loops, web/CSS runtime, or package depende
 The active artwork stays at full brightness. Inactive scenery gets a 72% graphite
 shade and its logo is 45% opaque; labels stay readable in `#979eac`. Active labels
 use `#f2f4f8`. Status dots keep their full brightness.
+
+Shared Spaces, Threads and Usage marks come from `herdr-app/program-icons.js` and
+local generated adapters. Bun is beige with warm amber scenery, and SSH cyan.
+Python and Oh My Pi preserve their
+brand colors in 128px transparent PNGs; standalone Pi keeps its existing mark and
+scenery. Native SVG masks remain the default for single-color marks.
 
 ## Validation
 

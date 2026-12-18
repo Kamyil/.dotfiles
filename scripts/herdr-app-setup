@@ -7,6 +7,9 @@ whose content changes. Start Herdr once first so its defaults exist.
 
 - keys.json: herdr-app/keys.json removes ("unset") and binds ("set") keys on
   top of the app's defaults.
+  Ctrl+Shift+G opens LazyGit GPUI in the focused local worktree when both
+  lazygit-gpui and lazygit-backend are installed in ~/.local/share/lazygit-gpui.
+  Remote panes and machines without the binaries still use floating LazyGit.
 - layouts/main-nav.json, layouts/terminals-nav.json: Herdr's shipped main and
   terminals layouts plus an empty floating block holding the nav mod, which
   owns Ctrl+h/j/k/l and names agent tabs after their thread
@@ -30,7 +33,7 @@ whose content changes. Start Herdr once first so its defaults exist.
   (mods/terminals-bar-square-threads, scripts/herdr-tab-art-setup); dragging a tab slides it into a new
   place, Rex style (herdr-app/tab-drag.js). A tab running several agents shows
   the focused pane's art and icon, then a small mark per other agent with its
-  own status dot; clicking one focuses that pane (herdr-app/tab-art.js).
+  own status badge; clicking one focuses that pane (herdr-app/tab-art.js).
   Its spaces list tints each machine's
   group (mods/spaces-square-threads): Mac gray, thinkpad light blue, malinka red,
   and puts CPU, GPU (malinka: SoC temperature), RAM and disk bars in each
@@ -58,6 +61,9 @@ whose content changes. Start Herdr once first so its defaults exist.
   shells, puts the shown space's address in and shows or hides them; "none"
   is a placeholder. The square pane headers get a pin button that makes that
   pane its space's pin.
+- The square terminals pane header fades its program's colour (the tab
+  mark's, herdr-app/artwork/catalog.json) in from its left edge, stronger on
+  the focused pane (herdr-app/pane-wash.js, copied in as wash.js).
 - mods/<name>-square: tighter-cornered copies of the shipped mods the nav
   layouts show (every .rounded*() call capped at corner_radius, 5px, and
   .rounded_full() made that radius), which those layouts use along with pane
@@ -237,6 +243,12 @@ pane_edits = {
     "terminals-pane": [
         herdr_set_shared,
         pin_click,
+        # A wash of the program's colour behind the header (herdr-app/pane-wash.js).
+        ('import { h_flex } from "gpui-base";', 'import { h_flex } from "gpui-base";\nimport { paneWash } from "./wash.js";'),
+        (
+            '      .on_click(() => run("pane.focus", { pane }))\n',
+            '      .relative()\n      .on_click(() => run("pane.focus", { pane }))\n      .child(paneWash(p))\n',
+        ),
         (".child(svg(`mods/pane/${icon}.svg`)", '.child(svg(icon.includes("/") ? icon : `mods/pane/${icon}.svg`)'),
         (
             "      .child(this.button(`th-z-${pane}`",
@@ -289,9 +301,11 @@ machine_stats_edits = [
     (add_button, ".when(connected, el => el.child(this.stats.view(m, t)))\n          " + add_button),
 ]
 # Each space's row also ends with an icon per coding agent running in it (a
-# status dot, its thread on hover, click to go there), from
+# status badge, its thread on hover, click to go there), from
 # herdr-app/space-agents.js, copied in as agents.js.
 space_agents = repo / "herdr-app/space-agents.js"
+# Its status badges (spinner, cross, check) go in beside it as status-*.svg.
+status_badges = {f"status-{p.stem}.svg": p for p in sorted((repo / "herdr-app/status").glob("*.svg"))}
 agents_import = 'import { agentsBySpace, agentMarks } from "./agents.js";'
 rows_read = "const rows = this.ordered();"
 git_tail = "gitTail(g, tree, name, t) {"
@@ -608,6 +622,7 @@ for name, base in nav_layouts.items():
     floating = [block for block in layout.get("floating", []) if block.get("id") != "nav"]
     floating.append({"id": "nav", "content": {"mod": "nav"}, "edge": "bottom", "align": "end"})
     layout["floating"] = floating
+    layout["toast"] = "dotfiles-alerts"
     for pane in pane_looks(layout):
         pane["focus"] = dict(pane_focus)
     layout.get("colors", {}).pop("accent", None)
@@ -649,13 +664,34 @@ for name, base in nav_layouts.items():
     layouts[name] = layout
 
 # Copies first, so a layout never names a mod that doesn't exist yet.
+alerts = app_home / "mods/dotfiles-alerts"
+alerts.mkdir(exist_ok=True)
+alert_src = repo / "herdr-app/mods/alerts"
+scenes = repo / "herdr-app/artwork/backgrounds"
+for source in (alert_src / "main.js", alert_src / "mod.json", *sorted(alert_src.glob("*.svg")),
+               *(scenes / f"{key}.png" for key in ("nvim", "omp", "git", "claude"))):
+    target = alerts / source.name
+    if not target.exists() or target.read_bytes() != source.read_bytes():
+        target.write_bytes(source.read_bytes())
+        print(f"updated {target}")
+
 for mod in sorted(square_mods):
     write_square_mod(mod, square_mods, "", bar_edits if mod == bar_mod else pane_edits.get(mod, ()))
+if "terminals-pane" in square_mods:
+    tints = {entry["key"]: entry["color"] for entry in load(repo / "herdr-app/artwork/catalog.json")["programs"]}
+    wash = (repo / "herdr-app/pane-wash.js").read_text()
+    if wash.count("const PANE_TINTS = {};") != 1:
+        sys.exit("herdr-app-setup: herdr-app/pane-wash.js lost its PANE_TINTS placeholder")
+    wash = wash.replace("const PANE_TINTS = {};", "const PANE_TINTS = " + json.dumps(tints, indent=2) + ";")
+    out = app_home / "mods" / ("terminals-pane" + square_suffix) / "wash.js"
+    if not out.exists() or out.read_text() != wash:
+        out.write_text(wash)
+        print(f"updated {out}")
 if bar_mod in square_mods:
     write_square_mod(bar_mod, square_mods, *threads_bar)
 if spaces_mod in square_mods:
     write_square_mod(menu_mod, square_mods, *menu_threads)
-    write_square_mod(spaces_mod, square_mods, *threads_spaces, {"stats.js": machine_stats, "agents.js": space_agents, "favicons.js": space_favicons})
+    write_square_mod(spaces_mod, square_mods, *threads_spaces, {"stats.js": machine_stats, "agents.js": space_agents, "favicons.js": space_favicons, **status_badges})
 if bar_mod in square_mods:
     subprocess.run([str(repo / "scripts/herdr-tab-art-setup"), "--home", str(app_home)], check=True)
 for name, layout in layouts.items():

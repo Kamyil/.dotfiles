@@ -76,9 +76,9 @@
       "key": "bun",
       "name": "Bun",
       "icon": "marks/bun.svg",
-      "background": "backgrounds/nvim.png",
-      "scene": "nvim",
-      "color": "#8fda7f",
+      "background": "backgrounds/task.png",
+      "scene": "task",
+      "color": "#f5dfbd",
       "glyph": "glyphs/bun.svg"
     },
     {
@@ -859,11 +859,12 @@
     {
       "key": "python",
       "name": "Python",
-      "icon": "marks/python.svg",
+      "icon": "marks/python.png",
       "background": "backgrounds/task.png",
       "scene": "task",
-      "color": "#e0c280",
-      "glyph": "glyphs/python.svg"
+      "color": "#3776ab",
+      "glyph": "glyphs/python.svg",
+      "multicolor": true
     },
     {
       "key": "qoder",
@@ -932,10 +933,12 @@
       "key": "shell",
       "name": "shell",
       "icon": "marks/shell.svg",
-      "background": "backgrounds/shell.png",
-      "scene": "shell",
-      "color": "#c8b1ef",
-      "glyph": "glyphs/shell.svg"
+      "background": "backgrounds/opencode.png",
+      "scene": "opencode",
+      "color": "#b5bac2",
+      "glyph": "glyphs/shell.svg",
+      "markScale": 0.75,
+      "plain": true
     },
     {
       "key": "sqlite3",
@@ -950,9 +953,9 @@
       "key": "ssh",
       "name": "ssh",
       "icon": "marks/ssh.svg",
-      "background": "backgrounds/htop.png",
-      "scene": "htop",
-      "color": "#8cdba8",
+      "background": "backgrounds/docker.png",
+      "scene": "docker",
+      "color": "#77dbe8",
       "glyph": "glyphs/ssh.svg"
     },
     {

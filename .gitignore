@@ -38,3 +38,6 @@ omniwm/omniwm-config.d.luau
 omniwm/shell/default/
 omniwm/shell/omniwm.d.luau
 omniwm/shell/.luaurc
+
+# Local OpenCode service password
+/opencode/service.json

@@ -9,11 +9,14 @@
   ],
   "lastChangelogVersion": "0.73.1",
   "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4-pro",
+  "defaultModel": "glm-5.3",
   "defaultThinkingLevel": "high",
   "theme": "kanagawa-paper-ink",
   "terminal.showImages": true,
   "terminal.imageWidthCells": 60,
   "images.autoResize": true,
-  "images.blockImages": false
+  "images.blockImages": false,
+  "extensions": [
+    "/Users/kamil/.local/share/opencode-console/cli/pi-extension.js"
+  ]
 }

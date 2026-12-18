@@ -10,7 +10,7 @@ return {
             -- app-menu (the centre already names the app), notifications,
             -- and system-stats (Stats lives in the menu bar).
             leading = { "apple-menu", "workspaces", "scratchpads" },
-            center = { "active-window" },
+            center = { },
             trailing = {
                 "media",
                 "volume",
@@ -19,11 +19,30 @@ return {
                 "control-center",
                 "clock",
                 "omniwm",
+                "system-stats",
             },
             widgets = {
                 -- "minimal" draws no number/icon divider, so every
                 -- workspace is spaced the same way.
                 workspaces = { indicator = "minimal" },
+            },
+            workspaceBar = {
+                position = "overlappingMenuBar",
+                reserveLayoutSpace = true,
+                height = 30,
+                backgroundOpacity = 0,
+                inactiveIconOpacity = 0.6000000000000001,
+                transparentBackground = false,
+                showItemBackgrounds = true,
+                solidBlackBackground = false,
+                fullWidthNotchMode = "splitAroundNotch",
+                notificationBadges = "dot",
+                showLabels = true,
+                showFloatingWindows = true,
+                deduplicateAppIcons = false,
+                hideEmptyWorkspaces = true,
+                autoHide = false,
+                systemStatsButton = true,
             },
         },
     },

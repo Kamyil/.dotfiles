@@ -41,7 +41,7 @@ def glyph(entry, size):
         raise ValueError(f"Empty program mark: {entry['key']}")
     left, top, right, bottom = bbox
     cx, cy = (left + right) / 2, (top + bottom) / 2
-    edge = max(right - left, bottom - top) * 1.10
+    edge = max(right - left, bottom - top) * 1.10 / entry.get('markScale', 1)
     # Trim intrinsic logo padding, retaining identical paths and aspect ratio.
     raw = ET.fromstring(original_path.read_text())
     vx, vy, vw, vh = map(float, raw.get('viewBox').split())
@@ -64,7 +64,8 @@ def glyph(entry, size):
 
 def portrait(entry, size, logo):
     height = round(size[0] * 84 / 180)
-    scene = Image.open(ROOT / entry['background']).convert('RGBA').resize((size[0], height), Image.Resampling.LANCZOS)
+    scene = (Image.new('RGBA', (size[0], height), '#15181d') if entry.get('plain') else
+             Image.open(ROOT / entry['background']).convert('RGBA').resize((size[0], height), Image.Resampling.LANCZOS))
     top = (height - size[1]) // 2
     scene = scene.crop((0, top, size[0], top + size[1]))
     # A review composite of the native bottom scrim, never a runtime filter.
