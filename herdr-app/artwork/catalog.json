@@ -46,6 +46,15 @@
       "glyph": "glyphs/astro.svg"
     },
     {
+      "key": "bash",
+      "name": "Bash",
+      "icon": "glyphs/bash.svg",
+      "background": "backgrounds/opencode.png",
+      "scene": "opencode",
+      "color": "#9bdb81",
+      "plain": true
+    },
+    {
       "key": "biome",
       "name": "Biome",
       "icon": "marks/biome.svg",

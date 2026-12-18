@@ -20,6 +20,10 @@ const PROGRAM_ICONS = {
     "icon": "cards/illustrated/icon-7880ecb16678.svg",
     "color": "#8fda7f"
   },
+  "bash": {
+    "icon": "cards/illustrated/icon-dbe830b6ed5f.svg",
+    "color": "#9bdb81"
+  },
   "biome": {
     "icon": "cards/illustrated/icon-a4416cfeaf4d.svg",
     "color": "#8fda7f"

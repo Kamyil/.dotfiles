@@ -14,11 +14,10 @@ for the full description. The badge disappears when you unzoom.
 
 ## Complete catalog
 
-[The catalog](catalog.json) covers all **121 program identities**: the installed
-Herdr program SVG library plus the repository's omp mark. Nix, PHP, Node, Docker,
-Git, Neovim and every shipped agent/editor/runtime/tool are included. Generic
-`program` and `agent` fallbacks are deliberately preserved. No process detection,
-launch commands, program aliases, or program-table overrides are changed.
+The [catalog](catalog.json) covers the shipped Herdr program marks plus local
+Bash and omp marks. Bash scripts use a green hexagon when Herdr identifies
+their program as Bash. `nh` uses Nix artwork while keeping its `nh` tab label.
+Generic `program` and `agent` fallbacks are preserved.
 
 The [glyph library](glyphs) retains upstream licenses and exact logo geometry.
 The [runtime marks](marks) normalize intrinsic whitespace with viewBox changes
@@ -30,8 +29,7 @@ Other Herdr layouts retain the original [SVG cards](../cards).
 The collection uses **12 image-generated scene families**, assigned explicitly in
 `catalog.json`: emerald forest, copper forge, amethyst, graphite vault, obsidian,
 violet mist, snowy mountains, autumn leaves, underwater cargo, green machinery,
-rose woodland and amber parchment. Related programs share scenery intentionally;
-this is 121 program treatments, not 121 independently generated paintings.
+rose woodland and amber parchment. Related programs share scenery intentionally.
 
 Runtime assets are 720 × 336 PNG scenery, resolution-independent SVG marks, and
 three tiny alpha overlays for label contrast and edge fades. All source paintings
@@ -89,7 +87,6 @@ python3 scripts/test-herdr-tab-art.py
 - All catalog SVGs parse; all scene PNGs decode at the expected dimensions.
 - Installer dry-run, repeat installation, original bar/height restoration,
   preservation of other mods and mappings, and fail-before-write checks pass.
-- A populated native-check fixture exercises all 121 program identities.
 - The installed renderer passes `herdr-app check`; live screenshots confirm
   compact tabs, readable labels, simple logos including Codex, and no scrollbar.
 - The required `nix flake check --no-build ./nix` passed on this Mac.

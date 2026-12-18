@@ -4,12 +4,13 @@ const TAB_WIDTH = 180;
 const TAB_HEIGHT = 42;
 const TAB_EFFECTS = TAB_ART.__effects;
 
-function tabArtwork(p) {
-  return TAB_ART[p?.program?.key] ?? null;
+function tabArtwork(program) {
+  const key = program?.key;
+  return TAB_ART[key === "nh" ? "nix" : key] ?? null;
 }
 
 function tabScenery(p, active, height) {
-  const art = tabArtwork(p);
+  const art = tabArtwork(p?.program);
   const frame = div()
     .absolute()
     .inset(1)
@@ -29,7 +30,7 @@ function tabScenery(p, active, height) {
 
 // A program's mark from the catalog, else the app's own icon for it.
 function tabMark(program, size) {
-  const art = TAB_ART[program?.key];
+  const art = tabArtwork(program);
   if (art) return (art.multicolor ? image(art.icon) : svg(art.icon).text_color(art.color)).w(size).h(size);
   if (program?.icon) return (program.tint ? svg(program.icon).text_color(program.color ?? "#cbd8e5") : image(program.icon)).w(size).h(size);
   return div().w(size).h(size);
@@ -71,7 +72,7 @@ function tabCrew(t, crew, active, tabId) {
 }
 
 function tabLead(t, p, active) {
-  const art = tabArtwork(p);
+  const art = tabArtwork(p?.program);
   if (!art) return tile(t, p);
   const icon = p?.program?.key === "shell" ? image(TAB_EFFECTS["shell-prompt"])
     : art.multicolor ? image(art.icon) : svg(art.icon).text_color(art.color);
