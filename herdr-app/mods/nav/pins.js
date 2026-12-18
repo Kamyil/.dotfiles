@@ -30,6 +30,7 @@
 // or hides it.
 import { focused, hc, home, layout, machines, notify, panes, run, setShared, shared, spaces, terminals } from "herdr";
 import { start } from "./floats.js";
+import { minimize } from "./shelf.js";
 
 const STATE = "nav.pins";
 const lastPane = {}; // space id -> the pane focused last there
@@ -210,12 +211,13 @@ export function unpin(which) {
   syncPins();
 }
 
-export async function pinPane() {
+export async function pinPane(toShelf = false) {
   // A header's click names its pane just before; otherwise the focused one.
-  const req = /** @type {any} */ (shared("nav.pin-request"));
+  const key = toShelf ? "nav.minimize-request" : "nav.pin-request";
+  const req = /** @type {any} */ (shared(key));
   const fresh = req && Date.now() - (req.at ?? 0) < 3000;
   const target = fresh ? req.pane : focused()?.pane;
-  if (fresh) setShared("nav.pin-request", null);
+  if (fresh) setShared(key, null);
   const p = target && panes().find((x) => x.pane === target);
   if (!p?.terminal) return;
   const space = spaces().find((s) => (s.tabs ?? []).some((tab) => tab.id === p.tab));
@@ -223,16 +225,19 @@ export async function pinPane() {
   // Parking a space's last pane would close the space, and prune() would
   // kill its pin with it.
   if ((space.tabs ?? []).reduce((n, tab) => n + (tab.panes ?? 0), 0) < 2) {
-    notify({ title: "Can't pin the space's only pane", body: "Open another tab or split first.", level: "warning" });
+    notify({ title: `Can't ${toShelf ? "minimize" : "pin"} the space's only pane`, body: "Open another tab or split first.", level: "warning" });
     return;
   }
-  const s = state();
-  const old = s.spaces[space.id];
-  if (old && old.address !== p.terminal && live(old.address)) toTab(old.address);
+  if (!toShelf) {
+    const old = state().spaces[space.id];
+    if (old && old.address !== p.terminal && live(old.address)) toTab(old.address);
+  }
   run("terminal.park", { terminal: p.terminal });
+  if (toShelf) minimize(space, p);
   // Without its labels Herdr won't put it back in its tab on a restart.
   const r = await hc(["label", p.terminal, "herdr.space=", "herdr.tab="]);
-  if (r.code !== 0) notify({ title: "Pinned, but its labels stayed", body: r.stderr.trim(), level: "warning" });
+  if (r.code !== 0) notify({ title: "Terminal labels stayed", body: r.stderr.trim(), level: "warning" });
+  if (toShelf) return;
   const latest = state();
   const rec = { address: p.terminal, machine: space.machine, shown: true };
   save({ ...latest, spaces: { ...latest.spaces, [space.id]: rec } });

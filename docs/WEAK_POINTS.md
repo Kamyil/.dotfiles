@@ -104,12 +104,13 @@ Known problems in this repository. Tick an item when it is fixed.
       `~/.config/herdr-app/mods/<name>` reaches the repo through the Nix
       store, and the app's watcher only sees changes under its own folder.
       After editing one, `touch -h ~/.config/herdr-app/mods/<name>` (or
-      restart Herdr) to load it; `herdr-app check` reads the files directly
+      restart Herdr) to load it. `scripts/herdr-app-setup` does this for
+      `nav` automatically. `herdr-app check` reads the files directly
       and passes either way.
-- [ ] The nav mod's floats (`herdr-app/mods/nav/floats.js`) are dialogs, not
-      draggable windows: no command focuses a terminal inside an overlay, and
-      only dialogs take the keyboard when they open. Whether one is open is
-      read from `herdr-app status` (any layout overlay counts as one).
+- [ ] The nav mod's Git and shell shortcuts (`herdr-app/mods/nav/floats.js`)
+      use dialogs for immediate typing. Restored minimized panes use draggable
+      windows instead and need a click to type. `herdr-app status` reports
+      layout overlays without distinguishing the terminals inside them.
 - [ ] The nav mod's pinned terminals (`herdr-app/mods/nav/pins.js`) live in
       layout terminal blocks, which show one fixed address: each space switch
       between pinned spaces rewrites the shown layout with `layout.set`, and

@@ -228,7 +228,7 @@ threads_bar = (
 # which makes that pane's terminal its space's pin. Mod panes get none.
 pin_click = (
     "        cx.stop_propagation();\n        run(command, args);",
-    '        cx.stop_propagation();\n        if (command === "nav.pin-pane") setShared("nav.pin-request", { ...args, at: Date.now() });\n        run(command, args);',
+    '        cx.stop_propagation();\n        if (command === "nav.pin-pane") setShared("nav.pin-request", { ...args, at: Date.now() });\n        if (command === "nav.minimize") setShared("nav.minimize-request", { ...args, at: Date.now() });\n        run(command, args);',
 )
 pin_icon = "mods/workspace-chrome/pin.svg"
 # Adds setShared to the mod's one herdr import, whatever else it imports.
@@ -240,7 +240,9 @@ pane_edits = {
         (".child(svg(`mods/pane/${icon}.svg`)", '.child(svg(icon.includes("/") ? icon : `mods/pane/${icon}.svg`)'),
         (
             "      .child(this.button(`th-z-${pane}`",
-            f'      .when(Boolean(p.terminal), (el) => el.child(this.button(`th-p-${{pane}}`, "{pin_icon}", "nav.pin-pane", {{ pane }})))\n      .child(this.button(`th-z-${{pane}}`',
+            f'      .when(Boolean(p.terminal), (el) => el.child(this.button(`th-p-${{pane}}`, "{pin_icon}", "nav.pin-pane", {{ pane }})))\n'
+            '      .when(Boolean(p.terminal), (el) => el.child(this.button(`th-m-${pane}`, "mods/workspace-chrome/chevron-down.svg", "nav.minimize", { pane }).tooltip("Minimize pane (Ctrl+Shift+M)")))\n'
+            '      .child(this.button(`th-z-${pane}`',
         ),
     ],
     "pane": [
@@ -690,6 +692,10 @@ save(programs_path, programs)
 settings = load(app_home / "settings.json")
 settings["theme"] = {"light": light_fallback, "dark": "dotfiles"}
 save(app_home / "settings.json", settings)
+
+# The generated pane buttons call commands in nav. Herdr watches the link,
+# not its Nix-managed target, so refresh both sides of that interface.
+os.utime(app_home / "mods" / "nav", follow_symlinks=False)
 
 # Herdr keeps the last good file and explains a rejected one in <name>.error.
 time.sleep(1.5)

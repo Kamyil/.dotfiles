@@ -16,12 +16,16 @@
 // each pin's header ("nav.unpin", "nav.unpin-global") sends it back to a tab.
 // Copies with props { role: "pin-head" } are those headers (pin-head.js):
 // they only draw, so the floating copy alone takes the keys.
-// Every render also names agent tabs after their thread (tab-titles.js).
+// Every render also names agent tabs after their thread (tab-titles.js) and
+// draws the minimized-terminal chips (shelf.js). Copies with props role
+// "float-head", "float-grip" or "float-resize" are a floating terminal's
+// header, corner grip and resize gesture layer.
 import { View, div } from "gpui-kit";
 import { focused, panes, run, exec, home, nextCommand, notify, props } from "herdr";
 import { toggleBrain, toggleFloat } from "./floats.js";
 import { navFromPin, pinPane, syncPins, togglePin, unpin } from "./pins.js";
 import PinHead from "./pin-head.js";
+import { shelf, floatHeader, initResize, resizeGrip, resizeLayer, toggleMinimize, clearWindows } from "./shelf.js";
 import { syncTabTitles } from "./tab-titles.js";
 import * as fs from "fs/promises";
 
@@ -60,14 +64,21 @@ function wantsKey(pane) {
   return VIM.test(pane.program.key) || VIM.test(pane.program.name);
 }
 
-const PIN_COMMANDS = ["pin", "pin-global", "pin-pane", "unpin", "unpin-global"];
+const PIN_COMMANDS = ["pin", "pin-global", "pin-pane", "minimize", "toggle-minimize", "unpin", "unpin-global"];
 
 export default class Nav extends View {
   init(p, cx) {
+    const role = (props() ?? p)?.role;
+    if (role === "float-head" || role === "float-grip" || role === "float-resize") {
+      this.floatRole = role;
+      if (role === "float-resize") initResize(this, props() ?? p, cx);
+      return;
+    }
     if ((props() ?? p)?.role === "pin-head") {
       this.head = new PinHead();
       return;
     }
+    clearWindows();
     cx.spawn(async (cx) => {
       for (;;) {
         const dir = await nextCommand();
@@ -85,7 +96,10 @@ export default class Nav extends View {
             else if (dir === "pin") await togglePin("space");
             else if (dir === "pin-global") await togglePin("global");
             else if (dir === "pin-pane") await pinPane();
-            else if (dir === "unpin") unpin("space");
+            else if (dir === "minimize") await pinPane(true);
+            else if (dir === "toggle-minimize") {
+              if (!toggleMinimize()) await pinPane(true);
+            } else if (dir === "unpin") unpin("space");
             else if (dir === "unpin-global") unpin("global");
             else await toggleFloat(dir);
           } catch (error) {
@@ -106,6 +120,9 @@ export default class Nav extends View {
   }
 
   render(cx) {
+    if (this.floatRole === "float-head") return floatHeader();
+    if (this.floatRole === "float-grip") return resizeGrip();
+    if (this.floatRole === "float-resize") return resizeLayer(this);
     if (this.head) return this.head.render(cx);
     try {
       syncPins();
@@ -117,6 +134,6 @@ export default class Nav extends View {
     } catch (error) {
       console.log(`nav: naming tabs failed: ${error?.message ?? error}`);
     }
-    return div();
+    return shelf();
   }
 }
