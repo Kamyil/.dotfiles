@@ -87,6 +87,14 @@ function threadsSettings() {
 export default class TerminalsBar extends TabDrag {
   init(_props, cx) {
     if (props()?.threadsSettings) return;
+    // The linked nav mod can't import the generated bar's hashed artwork paths.
+    const scenery = { label: TAB_EFFECTS.label, programs: {} };
+    for (const [key, art] of Object.entries(TAB_ART)) {
+      if (key.startsWith("__")) continue;
+      const background = key === "shell" ? TAB_EFFECTS["shell-steel"] : art.plain ? null : art.background;
+      scenery.programs[key] = { background, color: art.color };
+    }
+    if (JSON.stringify(shared("threads.scenery")) !== JSON.stringify(scenery)) setShared("threads.scenery", scenery);
     this.artScroll = ScrollHandle.new();
     cx.spawn(async () => {
       for (;;) {

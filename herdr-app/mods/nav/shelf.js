@@ -282,6 +282,19 @@ function setPeek(address, entered, cx) {
   });
 }
 
+const CHIP_WIDTH = 208;
+const CHIP_HEIGHT = 38;
+
+function chipScenery(art, shell, label) {
+  const frame = div().absolute().inset_0().rounded(7).overflow_hidden();
+  if (!art.background) return frame.bg(art.color + "22");
+  const height = CHIP_WIDTH * (shell ? 42 : 84) / 180;
+  return frame
+    .child(image(art.background).absolute().left(0).top((CHIP_HEIGHT - height) / 2).w(CHIP_WIDTH).h(height))
+    .child(div().absolute().inset_0().bg("#080b1255"))
+    .child(image(label).absolute().inset_0().size_full());
+}
+
 export function shelf() {
   const saved = records();
   const addresses = Object.keys(saved);
@@ -297,6 +310,7 @@ export function shelf() {
   }
   const t = theme();
   const live = terminals();
+  const scenery = shared("threads.scenery") ?? {};
   const chips = [];
   let shown = null;
   for (const address of addresses) {
@@ -307,24 +321,29 @@ export function shelf() {
     if (!term) continue;
     const title = titleOf(address, term);
     if (peek?.address === address) shown = { term, title };
-    chips.push(h_flex().id(`min-${address}`).items_center().gap(6).pl(8).pr(10).h(26).rounded(7)
-      .cursor_pointer().text_size(12).text_color(t.foreground)
-      .bg(t.raised).border_1().border_color(t.border).shadow_sm()
-      .hover((s) => s.bg(t.hover).border_color(t.accent))
+    const key = term.program?.key;
+    const art = scenery.programs?.[key === "nh" ? "nix" : key];
+    chips.push(h_flex().id(`min-${address}`).relative().items_center().w(CHIP_WIDTH).h(CHIP_HEIGHT).rounded(7)
+      .cursor_pointer().text_size(13).text_color(art ? "#f2f4f8" : t.foreground)
+      .bg(art ? "#10151e" : t.raised).border_1().border_color(art ? art.color + "55" : t.border)
+      .hover((s) => s.bg(t.hover).border_color(art?.color ?? t.accent))
       .on_hover((entered, cx) => setPeek(address, entered, cx))
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => {
         setPeek(address, false, cx);
         show(address);
       })
-      .child(icon(term.program, t))
-      .child(div().max_w(160).truncate().font_semibold().child(title)));
+      .when(Boolean(art), (el) => el.child(chipScenery(art, key === "shell", scenery.label)))
+      .child(h_flex().relative().w_full().items_center().gap(8).pl(10).pr(art?.background ? 30 : 10)
+        .child(icon(term.program, t, 17))
+        .child(div().flex_1().min_w(0).truncate().font_semibold().child(title))));
   }
   // The hovered chip went away (space switch, terminal ended): drop its peek.
   if (peek && !shown) peek = null;
   if (!chips.length) return div();
   const lines = shown ? peek.lines : [];
-  return v_flex().items_end().gap(4).mr(12).mb(shared("threads.tab_bar_position") === "bottom" ? 60 : 12)
+  // Herdr already insets floating blocks 12px and frames them with 5px vertically.
+  return v_flex().items_end().gap(2).my(-5)
     .when(lines.length > 0, (col) => col.child(v_flex().w(380).rounded(8).overflow_hidden()
       .bg(t.background).border_1().border_color(t.border).shadow_md()
       .child(h_flex().h(24).px(8).gap(6).items_center().bg(t.chrome ?? t.raised)
