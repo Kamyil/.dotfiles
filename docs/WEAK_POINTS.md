@@ -108,8 +108,9 @@ Known problems in this repository. Tick an item when it is fixed.
       `nav` automatically. `herdr-app check` reads the files directly
       and passes either way.
 - [ ] The nav mod's Git and shell shortcuts (`herdr-app/mods/nav/floats.js`)
-      use dialogs for immediate typing. Restored minimized panes use draggable
-      windows instead and need a click to type. `herdr-app status` reports
+      and Cmd+Option+M use dialogs for immediate typing. Clicking a minimized
+      chip or choosing Detach opens a draggable window that needs a click
+      to type. `herdr-app status` reports
       layout overlays without distinguishing the terminals inside them.
 - [ ] The nav mod's pinned terminals (`herdr-app/mods/nav/pins.js`) live in
       layout terminal blocks, which show one fixed address: each space switch

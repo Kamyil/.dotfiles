@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { closeOverlay, hc, openOverlay, props, run, setShared, shared, spaces, terminals, theme } from "herdr";
+import { closeOverlay, focused, hc, openOverlay, panes, props, run, setShared, shared, spaces, terminals, theme } from "herdr";
 
 // Minimized terminals: parked panes that live as bottom-right chips (shelf),
 // open as floating windows (show) with a compact header (floatHeader) and a
@@ -52,15 +52,19 @@ export function clearWindows() {
   if (!Object.values(saved).some((rec) => rec.overlay)) return;
   const next = { ...saved };
   for (const [address, rec] of Object.entries(saved)) {
-    if (rec.overlay) next[address] = { ...rec, overlay: null };
+    if (rec.overlay) next[address] = { ...rec, overlay: null, returnPane: null };
   }
   setShared(KEY, next);
 }
 
 function hide(address, overlay) {
   const saved = records();
-  setShared(KEY, { ...saved, [address]: { ...saved[address], overlay: null, used: Date.now() } });
+  const { returnPane, space } = saved[address];
+  setShared(KEY, { ...saved, [address]: { ...saved[address], overlay: null, returnPane: null, used: Date.now() } });
   closeOverlay(overlay);
+  if (returnPane && spaces().some((s) => s.active && s.id === space) && panes().some((p) => p.pane === returnPane)) {
+    run("pane.focus", { pane: returnPane });
+  }
 }
 
 export function toggleMinimize() {
@@ -75,23 +79,25 @@ export function toggleMinimize() {
   }
   if (!latest) return false;
   if (saved[latest].overlay) hide(latest, saved[latest].overlay);
-  else show(latest);
+  else show(latest, undefined, true);
   return true;
 }
 
-// `at` only when the caller knows the window's top left (after a resize, so a
-// never-dragged, centered window grows from its corner instead of re-centering).
-function show(address, at) {
+// Only dialogs take keyboard focus on open. Chip clicks and Detach use a
+// draggable window; only a resize supplies its top-left position.
+function show(address, at, keyboard = false) {
   const saved = records();
+  const returnPane = saved[address]?.overlay ? saved[address].returnPane : focused()?.pane;
   const { width = 0.54, height = 0.48 } = saved[address] ?? {};
-  const overlay = openOverlay({ kind: "window", key: `nav.terminal.${address}`, width, height, ...(at ? { at } : {}), layout: {
-    type: "column", children: [
-      { type: "block", size: { px: HEAD }, content: { mod: "nav", props: { role: "float-head", address } } },
-      { type: "block", padding: [4, 8], content: { terminal: address } },
-      { type: "block", size: { px: FOOT }, content: { mod: "nav", props: { role: "float-grip", address } } },
-    ],
-  } });
-  setShared(KEY, { ...saved, [address]: { ...saved[address], overlay, used: Date.now() } });
+  const children = [
+    { type: "block", size: { px: HEAD }, content: { mod: "nav", props: { role: "float-head", address, keyboard } } },
+    { type: "block", padding: [4, 8], content: { terminal: address } },
+  ];
+  if (!keyboard) children.push({ type: "block", size: { px: FOOT }, content: { mod: "nav", props: { role: "float-grip", address } } });
+  const mode = keyboard ? { kind: "dialog", modal: true }
+    : { kind: "window", key: `nav.terminal.${address}`, ...(at ? { at } : {}) };
+  const overlay = openOverlay({ ...mode, width, height, layout: { type: "column", children } });
+  setShared(KEY, { ...saved, [address]: { ...saved[address], overlay, returnPane, used: Date.now() } });
 }
 
 function backToTab(address, overlay) {
@@ -111,7 +117,7 @@ function headBar(t, term, title) {
 }
 
 export function floatHeader() {
-  const { address, overlay } = props();
+  const { address, overlay, keyboard } = props();
   const t = theme();
   const term = liveTerm(address);
   // Controls stop the press so it doesn't start a window drag; the rest of the
@@ -122,11 +128,16 @@ export function floatHeader() {
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
     .on_click(() => act())
     .child(glyph);
-  return headBar(t, term, titleOf(address, term)).cursor_grab()
+  return headBar(t, term, titleOf(address, term))
+    .when(!keyboard, (bar) => bar.cursor_grab())
     // Double-clicking the bar puts the window away, like a macOS title bar.
     .on_mouse_down("left", ({ click_count }) => {
       if (click_count === 2) hide(address, overlay);
     })
+    .when(keyboard, (bar) => bar.child(action("float-detach", "↗", "Detach into draggable window", () => {
+      closeOverlay(overlay);
+      show(address);
+    })))
     .child(action("float-tab", "↩", "Back to tab", () => backToTab(address, overlay)))
     .child(action("float-min", "−", "Minimize", () => hide(address, overlay)));
 }
