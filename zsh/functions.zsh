@@ -1,5 +1,20 @@
 # Live-editable shell functions shared by macOS and NixOS.
 
+typeset -gA _dotfiles_vi_labels=(
+  i  '%B%F{green}INSERT%f%b'
+  n  '%B%F{blue}NORMAL%f%b'
+  v  '%B%F{magenta}VISUAL%f%b'
+  vl '%B%F{magenta}VISUAL LINE%f%b'
+  r  '%B%F{red}REPLACE%f%b'
+)
+
+_dotfiles_install_vi_prompt() {
+  [[ $TERM != dumb ]] || return 0
+  # zsh-vi-mode initializes after Starship; expand its mode on each redraw.
+  PROMPT='${_dotfiles_vi_labels[${ZVM_MODE:-i}]} '"$PROMPT"
+}
+zvm_after_init_commands+=(_dotfiles_install_vi_prompt)
+
 _dotfiles_theme_load() {
   local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-theme"
   if [[ ! -r "$state_dir/current/theme.zsh" ]]; then
