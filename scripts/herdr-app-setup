@@ -46,7 +46,10 @@ whose content changes. Start Herdr once first so its defaults exist.
   space's row ends with an
   icon per coding agent running in it (herdr-app/space-agents.js), and a
   space whose project has a favicon or app icon shows it in place of its
-  letter square (herdr-app/space-favicons.js).
+  letter square (herdr-app/space-favicons.js). Park (right-click a space)
+  tucks a space you're waiting on into its machine's folded "Parked · N"
+  row; it keeps running, and the row shows a dot when a parked space is
+  blocked or done (herdr-app/space-parking.js).
 - layouts/quest.json: the threads layout dressed as a game HUD for Godot work
   (dark stone, gold): the sidebar's threads and usage mods in their hud skin
   (Quest log, Mana), and around the panes the hud mod's roles: a hotbar of
@@ -403,8 +406,10 @@ branch_badge = (
     ".child(div().min_w(0).truncate().child(branch))))"
 )
 # The threads spaces list's right-click menu: mods/menu-square-threads, the
-# shipped menu with "Switch branch" for a space in a git checkout.
+# shipped menu with "Switch branch" for a space in a git checkout, and Park /
+# Unpark (space_parking below).
 menu_mod = "menu"
+menu_import = 'import { run, props, closeOverlay, openOverlay, theme, keys, terminals, spaces, panes, exec } from "herdr";'
 menu_threads = (
     "-threads",
     [
@@ -413,6 +418,13 @@ menu_threads = (
             '["Rename", "space.rename", { id: tg.id }],\n        ...(git ? [["Switch branch", "branches", { space: tg.id }]] : []),',
         ),
         ('command === "worktree" ? "git-branch"', 'command === "worktree" || command === "branches" ? "git-branch"'),
+        (
+            '["Close", "space.close", { id: tg.id }],',
+            '[tg.id in parked() ? "Unpark" : "Park", "park", { id: tg.id }],\n        ["Close", "space.close", { id: tg.id }],',
+        ),
+        (menu_import, menu_import + '\nimport { parked, togglePark } from "./parking.js";'),
+        ('command === "app.help" ? "terminal"', 'command === "park" ? "archive" : command === "app.help" ? "terminal"'),
+        ("    else run(it[1], it[2]);", '    else if (it[1] === "park") togglePark(it[2].id);\n    else run(it[1], it[2]);'),
         (
             'if (it[1] === "worktree")',
             'const space = it[1] === "branches" && spaces().find((s) => s.id === it[2].space);\n'
@@ -452,6 +464,28 @@ per_machine_add_edits = [
         '.on_click(() => run("space.new")).child(svg("mods/workspace-chrome/plus.svg").size(14)))))',
     ),
 ]
+# Parked spaces (by hand only, from the space's right-click menu) leave the
+# list but stay open: each machine's group ends with a folded "Parked · N"
+# row, dotted when a parked space is blocked or done. From
+# herdr-app/space-parking.js, copied in as parking.js.
+space_parking = repo / "herdr-app/space-parking.js"
+one_machine_rows = "      this.activeAt = rows.findIndex(r => r.w.active);\n      return rows.map(draw);"
+machine_rows = "      const items = [cell(head), ...guidance, ...(folded ? [] : mine.length ? mine.map(draw) : ["
+space_parking_edits = [
+    ('import MachineStats from "./stats.js";', 'import MachineStats from "./stats.js";\nimport Parking from "./parking.js";'),
+    ("catch { this.folded = new Set(); }", "catch { this.folded = new Set(); }\n    this.parking = new Parking();"),
+    (
+        one_machine_rows,
+        "      const laid = this.parking.lay(null, rows, draw, t, collapsed);\n"
+        "      this.activeAt = laid.active;\n      return laid.items;",
+    ),
+    (
+        machine_rows,
+        "      const laid = this.parking.lay(m, mine, draw, t, collapsed);\n"
+        + machine_rows.replace("mine.map(draw)", "laid.items"),
+    ),
+    ("const first = folded ? -1 : mine.findIndex(r => r.w.active);", "const first = folded ? -1 : laid.active;"),
+]
 # The spaces list's header leaves room at its left for macOS's window buttons
 # (threads_traffic_lights), where the threads layout shows them.
 spaces_header = (
@@ -473,6 +507,7 @@ threads_spaces = (
         *branch_badge_edits,
         spaces_header,
         *per_machine_add_edits,
+        *space_parking_edits,
     ],
 )
 
@@ -732,8 +767,8 @@ if "terminals-pane" in square_mods:
 if bar_mod in square_mods:
     write_square_mod(bar_mod, square_mods, *threads_bar)
 if spaces_mod in square_mods:
-    write_square_mod(menu_mod, square_mods, *menu_threads)
-    write_square_mod(spaces_mod, square_mods, *threads_spaces, {"stats.js": machine_stats, "agents.js": space_agents, "favicons.js": space_favicons, **status_badges})
+    write_square_mod(menu_mod, square_mods, *menu_threads, {"parking.js": space_parking})
+    write_square_mod(spaces_mod, square_mods, *threads_spaces, {"stats.js": machine_stats, "agents.js": space_agents, "favicons.js": space_favicons, "parking.js": space_parking, **status_badges})
 if bar_mod in square_mods:
     subprocess.run([str(repo / "scripts/herdr-tab-art-setup"), "--home", str(app_home)], check=True)
 for name, layout in layouts.items():
