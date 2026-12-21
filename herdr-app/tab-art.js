@@ -3,6 +3,8 @@
 const TAB_WIDTH = 180;
 const TAB_HEIGHT = 42;
 const TAB_EFFECTS = TAB_ART.__effects;
+// The theme's canvas at an alpha ("b8"): dims a background tab's art into the window.
+const canvasShade = (alpha) => theme().canvas.slice(0, 7) + alpha;
 
 function tabArtwork(program) {
   const key = program?.key;
@@ -19,12 +21,12 @@ function tabScenery(p, active, height) {
   if (p?.program?.key === "shell") {
     return frame
       .child(image(TAB_EFFECTS["shell-steel"]).absolute().left(0).top(0).w(TAB_WIDTH).h(TAB_HEIGHT))
-      .when(!active, (el) => el.child(div().absolute().inset_0().bg("#080b1266")));
+      .when(!active, (el) => el.child(div().absolute().inset_0().bg(canvasShade("66"))));
   }
   return frame.when(Boolean(art), (el) => el
-    .bg("#15181d")
+    .bg(theme().surface)
     .when(!art.plain, (el) => el.child(image(art.background).absolute().left(0).top(-(84 - height) / 2).w(TAB_WIDTH).h(84)))
-    .child(div().absolute().inset_0().bg(active ? "#080b1200" : "#080b12b8"))
+    .child(div().absolute().inset_0().bg(canvasShade(active ? "00" : "b8")))
     .child(image(TAB_EFFECTS.label).absolute().inset_0().w(TAB_WIDTH).h(height)));
 }
 
@@ -59,14 +61,14 @@ function tabCrew(t, crew, active, tabId) {
   const shown = crew.slice(0, CREW_SHOWN);
   const more = crew.length - shown.length;
   const badge = (i) => div().absolute().left(i * CREW_STEP).top(3).w(18).h(18).rounded(4)
-    .bg("#10151ee6").border_1().border_color("#333d4c").flex().items_center().justify_center();
+    .bg(canvasShade("e6")).border_1().border_color(t.border).flex().items_center().justify_center();
   return div().relative().flex_none().h(24).w((shown.length + (more > 0 ? 1 : 0)) * CREW_STEP - 2)
     .children(shown.map((a, i) => {
       const dot = statusDot(t, a.status, 7, -2);
       const title = String(a.title ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
       return badge(i)
         .id(`threads-crew-${tabId}-${a.pane}`).cursor_pointer()
-        .hover((s) => s.border_color("#586273"))
+        .hover((s) => s.border_color(t.input))
         .tooltip(`${a.program?.name ?? a.app ?? "Agent"} · ${CREW_LABEL[a.status] ?? a.status}${title ? `\n${title}` : ""}`)
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click((_e, cx) => { cx.stop_propagation(); run("pane.focus", { pane: a.pane }); })
@@ -74,7 +76,7 @@ function tabCrew(t, crew, active, tabId) {
         .when(Boolean(dot), (el) => el.child(dot));
     }))
     .when(more > 0, (el) => el.child(badge(shown.length).text_size(10).font_weight(700)
-      .text_color("#c4c6ca").child(`+${more}`)));
+      .text_color(t.muted).child(`+${more}`)));
 }
 
 function tabLead(t, p, active) {

@@ -81,7 +81,11 @@ whose content changes. Start Herdr once first so its defaults exist.
   Codex, omp, OpenCode, Neovim, shells and lazygit are app-icon cards
   (herdr-app/cards/*.svg, herdr-app/programs.json), drawn at 20px.
 - settings.json and the nav layouts use themes/dotfiles.json in dark mode,
-  which scripts/herdr-theme writes from the current dotfiles palette.
+  which scripts/herdr-theme writes from the current dotfiles palette, panel
+  colors included (kanagawa-paper: Rex's Kanagawa Paper Ink). The nav
+  layouts drop the shipped terminals look's own grays, and the square pane
+  headers, tab bars and illustrated tabs draw in theme() colors, so that
+  theme decides panels and terminals alike.
 - mods/nav, mods/threads, mods/usage, mods/hud and mods/branches come from nix/symlinks.nix (herdr-app/mods/*);
   this only checks them.
 """
@@ -210,7 +214,33 @@ reorder_tabs = [
 """,
     ),
 ]
-bar_edits = [(macos_inset, ""), *card_tile, *reorder_tabs]
+# The bar's own grays become the theme's, read at each draw so a theme switch
+# repaints it: the tray on the window's chrome, the shown tab as selected.
+bar_palette = (
+    """const C = {
+  tray: "#1d1f22",
+  // The shown tab stands out; a hovered one only hints, so the two never look alike.
+  tab: "#34373c",
+  tabEdge: "#4a4d53",
+  hover: "#ffffff07",
+  edge: "#383b40",
+  chip: "#252628",
+  text: "#e8e9eb",
+  dim: "#8b8f95",
+};""",
+    """const C = {
+  get tray() { return theme().chrome; },
+  // The shown tab stands out; a hovered one only hints, so the two never look alike.
+  get tab() { return theme().selected; },
+  get tabEdge() { return theme().input; },
+  get hover() { return theme().hover; },
+  get edge() { return theme().input; },
+  get chip() { return theme().raised; },
+  get text() { return theme().foreground; },
+  get dim() { return theme().muted; },
+};""",
+)
+bar_edits = [(macos_inset, ""), bar_palette, *card_tile, *reorder_tabs]
 # Its tabs fill the bar, Safari style: the tray runs up to the buttons and
 # splits its width evenly between the tabs, which shrink as more open. A
 # narrow tab drops its folder first, then truncates its name.
@@ -241,7 +271,14 @@ pin_icon = "mods/workspace-chrome/pin.svg"
 herdr_set_shared = (' } from "herdr";', ', setShared } from "herdr";')
 pane_edits = {
     "terminals-pane": [
-        herdr_set_shared,
+        (' } from "herdr";', ', theme, setShared } from "herdr";'),
+        # Its grays become the theme's: buttons dim until hovered, the title
+        # in the foreground when focused, the folder muted.
+        ('.text_color("#5d6168")', ".text_color(theme().dim)"),
+        ('.hover((s) => s.bg("#ffffff0d").text_color("#d6d8db"))', ".hover((s) => s.bg(theme().hover).text_color(theme().foreground))"),
+        ('svg(g.icon).size(16).flex_none().text_color("#d6d8db")', "svg(g.icon).size(16).flex_none().text_color(theme().foreground)"),
+        ('text_color(p.focused ? "#e8e9eb" : "#a9adb3")', "text_color(p.focused ? theme().foreground : theme().muted)"),
+        ('.text_color("#8b8f95").child(dir)', ".text_color(theme().dim).child(dir)"),
         pin_click,
         # A wash of the program's colour behind the header (herdr-app/pane-wash.js).
         ('import { h_flex } from "gpui-base";', 'import { h_flex } from "gpui-base";\nimport { paneWash } from "./wash.js";'),
@@ -626,6 +663,16 @@ for name, base in nav_layouts.items():
     for pane in pane_looks(layout):
         pane["focus"] = dict(pane_focus)
     layout.get("colors", {}).pop("accent", None)
+    if name != "quest":
+        # The terminals look paints its own cool grays (panels, text, a blue
+        # selection) over any theme. Without them the dotfiles theme's chrome
+        # (scripts/herdr-theme) shows, Rex's Kanagawa Paper Ink for
+        # kanagawa-paper: panes in the terminals' background on a darker canvas.
+        layout.pop("colors", None)
+        layout["background"] = "canvas"
+        for pane in pane_looks(layout):
+            pane["background"] = "background"
+            pane["border"] = {"width": 1, "color": "border"}
     if "traffic_lights" in layout:
         layout["traffic_lights"] = list(hidden_traffic_lights)
     if name == "quest":
@@ -651,11 +698,6 @@ for name, base in nav_layouts.items():
                 child["content"]["mod"] += threads_spaces[0]
         layout["children"] = [{"id": "body", "type": "row", "gap": gap, "children": [sidebar, workspace]}]
         layout["traffic_lights"] = list(threads_traffic_lights)
-        if sys.platform == "darwin":
-            # Tint the window once, below the layout's opaque tabs and panels.
-            layout["window_blur"] = True
-            layout["background"] = "#00000000"
-            layout["colors"]["background"] = "#13161990"
     if not with_pins(layout, layout.get("gap", 8)):
         sys.exit(f"herdr-app-setup: the {name} layout has no tab block for the pins; Herdr changed it")
     shipped_theme = layout.get("theme")

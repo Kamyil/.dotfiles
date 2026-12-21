@@ -141,6 +141,15 @@ Known problems in this repository. Tick an item when it is fixed.
       yet `nix/overlays/codex.nix` is wired into both hosts and the `sol`
       skill depends on the Codex CLI; the guideline should name Codex as a
       supported harness.
-- [ ] Git has sparse checkout enabled (`/*`, `!/*/`: top-level files only),
+- [x] Git has sparse checkout enabled (`/*`, `!/*/`: top-level files only),
       yet every directory is checked out and tracked, so `git rm` of a
       directory needs `--sparse`. Disable it or make the patterns match reality.
+      It is destructive too: on 2026-12-21 a `git stash` applied the
+      patterns and deleted all 1142 skip-worktree files (every directory's
+      tracked files, live configs included); they were restored from the
+      index with `git checkout-index -f --ignore-skip-worktree-bits`. Until
+      it is disabled (`git sparse-checkout disable`), stash, reset, checkout
+      and rebase can do it again. Disabled on 2026-12-21.
+- [ ] `scripts/test-herdr-tab-art.py`'s `test_install_repeat_restore_and_preserve`
+      fails at HEAD (03b170a): the installed status icons don't match the
+      expected set.

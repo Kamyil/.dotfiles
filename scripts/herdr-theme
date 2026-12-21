@@ -42,7 +42,15 @@ if app_home.is_dir():
         "cursor": palette["foreground"],
         "ansi": [palette[name] for name in ansi_names]
         + [palette[f"bright_{name}"] for name in ansi_names],
-        "colors": {"accent": palette["accent"]},
+        # Panel colors Herdr would otherwise derive; a palette's "herdr_app"
+        # names the rest (kanagawa-paper: Rex's Kanagawa Paper Ink chrome).
+        "colors": {
+            "foreground": palette["foreground"],
+            "muted": palette["muted"],
+            "selection": palette["selection"],
+            "accent": palette["accent"],
+            **palette.get("herdr_app", {}),
+        },
     }
     theme_path = app_home / "themes/dotfiles.json"
     theme_path.parent.mkdir(exist_ok=True)

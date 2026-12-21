@@ -76,6 +76,11 @@ This file defines the consistent color palette used across all dotfiles configur
 - Directories bold blue, executables bold green, dates aqua, permissions yellow/red/green with `-` dimmed
 - Source yellow, config (`json`/`yaml`/`toml`) aqua, Markdown/images purple, archives and `.env*` red, lock/log/temp dimmed
 
+### Herdr app (`themes/kanagawa-paper/theme.json` → `herdr_app`)
+- `scripts/herdr-theme` writes `~/.config/herdr-app/themes/dotfiles.json`; the palette's `herdr_app` names its panel colors, matched to Rex's Kanagawa Paper Ink
+- Canvas and sidebars: `#101015`; panes and pane headers: `#14141a` (the terminal background); borders: `#1f1f25`
+- Selected rows and the shown tab: `#36363e`; accent (focused pane, shown tab's border): gold `#c4b28a`
+
 ### Hunk (`hunk/config.toml`)
 - Custom theme based on `graphite` with Kanagawa Paper backgrounds, diff colors, file badges, notes, and syntax overrides
 

@@ -26,5 +26,21 @@
   "bright_aqua": "#7fb4ca",
   "bright_white": "#dcd7ba",
   "helium_frame": "#1f1f28",
-  "herdr_theme": "kanagawa"
+  "herdr_theme": "kanagawa",
+  "herdr_app": {
+    "canvas": "#101015",
+    "chrome": "#101015",
+    "surface": "#14141a",
+    "popover": "#1b1b20",
+    "raised": "#1f1f25",
+    "hover": "#ffffff0a",
+    "selected": "#36363e",
+    "border": "#1f1f25",
+    "input": "#36363e",
+    "dim": "#727169",
+    "accent": "#c4b28a",
+    "accent_foreground": "#14141a",
+    "solid": "#c4b28a",
+    "solid_foreground": "#14141a"
+  }
 }
