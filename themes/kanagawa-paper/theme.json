@@ -27,7 +27,7 @@
   "bright_white": "#dcd7ba",
   "helium_frame": "#1f1f28",
   "herdr_theme": "kanagawa",
-  "herdr_app": {
+  "ui": {
     "canvas": "#101015",
     "chrome": "#101015",
     "surface": "#14141a",

@@ -76,8 +76,9 @@ This file defines the consistent color palette used across all dotfiles configur
 - Directories bold blue, executables bold green, dates aqua, permissions yellow/red/green with `-` dimmed
 - Source yellow, config (`json`/`yaml`/`toml`) aqua, Markdown/images purple, archives and `.env*` red, lock/log/temp dimmed
 
-### Herdr app (`themes/kanagawa-paper/theme.json` → `herdr_app`)
-- `scripts/herdr-theme` writes `~/.config/herdr-app/themes/dotfiles.json`; the palette's `herdr_app` names its panel colors, matched to Rex's Kanagawa Paper Ink
+### Herdr app and omp (`themes/kanagawa-paper/theme.json` → `ui`)
+- `scripts/herdr-theme` writes `~/.config/herdr-app/themes/dotfiles.json`; the palette's `ui` names its panel colors, matched to Rex's Kanagawa Paper Ink
+- `scripts/theme-render` gives omp (`omp.json`) the same accent, selection and status-line background, and fixes its six subagent colors to muted palette tones instead of omp's generated hue wheel
 - Canvas and sidebars: `#101015`; panes and pane headers: `#14141a` (the terminal background); borders: `#1f1f25`
 - Selected rows and the shown tab: `#36363e`; accent (focused pane, shown tab's border): gold `#c4b28a`
 

@@ -261,6 +261,11 @@ opencode = {
 }
 (out / "opencode.json").write_text(json.dumps(opencode, indent=2) + "\n")
 
+# omp shares the Herdr app's chrome (the palette's "ui": Rex's Kanagawa Paper
+# Ink for kanagawa-paper). Every key omp reads is set: a missing one falls back
+# to omp's own saturated defaults, and without subagent1..6 it spins agent and
+# session colors off a hue wheel.
+ui = p.get("ui", {})
 omp = {
     "$schema": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json",
     "name": "dotfiles",
@@ -270,18 +275,21 @@ omp = {
         "fgDim": p["muted"], "muted": p["muted"], "border": p["muted"],
         "blue": p["blue"], "cyan": p["aqua"], "green": p["green"],
         "yellow": p["yellow"], "red": p["red"], "pink": p["purple"],
-        "violet": p["accent"],
+        "violet": p["accent"], "accent": ui.get("accent", p["accent"]),
+        "canvas": ui.get("canvas", p["tab_bar"]), "line": ui.get("border", p["elevated"]),
+        "selected": ui.get("selected", p["elevated"]), "faint": p["bright_black"],
+        "redBright": p["bright_red"],
     },
     "colors": {
-        "accent": "violet", "border": "border", "borderAccent": "violet",
-        "borderMuted": "bgSofter", "success": "green", "error": "red",
-        "warning": "yellow", "muted": "muted", "dim": "border", "text": "fg",
-        "thinkingText": "fgDim", "selectedBg": "bgSoft", "userMessageBg": "bgSoft",
+        "accent": "accent", "border": "selected", "borderAccent": "accent",
+        "borderMuted": "line", "success": "green", "error": "red",
+        "warning": "yellow", "muted": "muted", "dim": "faint", "text": "fg",
+        "assistantMessageText": "fg", "thinkingText": "fgDim", "selectedBg": "selected", "userMessageBg": "bgSoft",
         "userMessageText": "fg", "customMessageBg": "bgSoft",
         "customMessageText": "fg", "customMessageLabel": "cyan",
         "toolPendingBg": "bgSoft", "toolSuccessBg": "bgSoft", "toolErrorBg": "bgSoft",
-        "statusLineBg": "bgDark", "toolTitle": "yellow", "toolOutput": "fg",
-        "mdHeading": "yellow", "mdLink": "blue", "mdLinkUrl": "fgDim",
+        "statusLineBg": "canvas", "toolTitle": "yellow", "toolOutput": "fg",
+        "mdHeading": "yellow", "mdLink": "blue", "mdExtensionLink": "cyan", "mdLinkUrl": "fgDim",
         "mdCode": "cyan", "mdCodeBlock": "fg", "mdCodeBlockBorder": "border",
         "mdQuote": "fgDim", "mdQuoteBorder": "border", "mdHr": "border",
         "mdListBullet": "yellow", "toolDiffAdded": "green",
@@ -291,14 +299,23 @@ omp = {
         "syntaxType": "cyan", "syntaxOperator": "red", "syntaxPunctuation": "fgDim",
         "thinkingOff": "muted", "thinkingMinimal": "cyan", "thinkingLow": "blue",
         "thinkingMedium": "yellow", "thinkingHigh": "pink", "thinkingXhigh": "red",
-        "bashMode": "yellow", "pythonMode": "blue", "statusLineSep": "border",
+        "thinkingMax": "redBright", "thinkingPersistent": "accent",
+        "bashMode": "yellow", "pythonMode": "blue", "btwMode": "accent",
+        "statusLineSep": "faint",
         "statusLineModel": "yellow", "statusLinePath": "cyan",
         "statusLineGitClean": "green", "statusLineGitDirty": "yellow",
-        "statusLineContext": "violet", "statusLineSpend": "yellow",
+        "statusLineContext": "blue", "statusLineSpend": "yellow",
         "statusLineStaged": "green", "statusLineDirty": "yellow",
         "statusLineUntracked": "red", "statusLineOutput": "blue",
         "statusLineCost": "yellow", "statusLineSubagents": "pink",
+        "subagent1": "blue", "subagent2": "cyan", "subagent3": "pink",
+        "subagent4": "green", "subagent5": "red", "subagent6": "yellow",
     },
     "export": {"pageBg": "bg", "cardBg": "bgSoft", "infoBg": "bgSoft"},
+    "terminal": {
+        "background": p["background"], "foreground": p["foreground"],
+        "chrome": ui.get("canvas", p["tab_bar"]), "widget": p["surface"],
+        "ansi": ansi + bright,
+    },
 }
 (out / "omp.json").write_text(json.dumps(omp, indent=2) + "\n")
