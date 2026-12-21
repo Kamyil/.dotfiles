@@ -389,6 +389,8 @@ in
               "chatgpt"
               "zed"
               "cmux"
+              # Wave Terminal: terminals beside web, preview and editor blocks; on trial.
+              "wave"
               "dbeaver-community"
               "tableplus"
               "figma"
