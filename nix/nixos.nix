@@ -152,6 +152,7 @@ in
               ffmpegthumbnailer
               imv
               mpv
+              vlc
               thunderbird
               signal-desktop
               spotify

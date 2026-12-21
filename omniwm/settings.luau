@@ -89,7 +89,7 @@ local settings: OmniWMSettings = {
             enabled = false,
         },
         neovim = {
-            enabled = false,
+            enabled = true,
         },
         terminalColors = "palette",
     },
@@ -217,7 +217,7 @@ local settings: OmniWMSettings = {
         mouseWheelSensitivity = 1,
         overviewGestureEnabled = false,
         overviewGestureFingerCount = 4,
-        scrollEnabled = true,
+        scrollEnabled = false,
         scrollModifierKey = "optionShift",
         scrollSensitivity = 5,
         trackpadScrollStyle = "snap",
@@ -229,7 +229,7 @@ local settings: OmniWMSettings = {
         windowResizeFingerCount = 3,
         workspaceSwipeAxis = "vertical",
         workspaceSwipeEdgeBehavior = "cycle",
-        workspaceSwipeEnabled = false,
+        workspaceSwipeEnabled = true,
         workspaceSwipeFingerCount = 3,
         workspaceSwipeSensitivity = 1,
     },
@@ -1330,7 +1330,7 @@ local settings: OmniWMSettings = {
         autoHide = false,
         backgroundBlurRadius = 0,
         backgroundEffect = "standardBlur",
-        enabled = true,
+        enabled = false,
         heightPercent = 50,
         monitorMode = "focusedWindow",
         opacity = 1,
@@ -1474,7 +1474,6 @@ local settings: OmniWMSettings = {
             name = "5",
         },
         {
-            displayName = "❤️",
             id = "5953F2BF-A378-4266-91B2-287174C4FA4D",
             layoutType = "default",
             monitorAssignment = {
@@ -1483,7 +1482,6 @@ local settings: OmniWMSettings = {
             name = "6",
         },
         {
-            displayName = "🚀",
             id = "A7D5E104-6985-4516-8ED5-07F144F2A33D",
             layoutType = "default",
             monitorAssignment = {

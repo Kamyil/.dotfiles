@@ -360,6 +360,7 @@ in
               "anomalyco/tap/hex"
               "firefox"
               "spotify"
+              "vlc"
               "libreoffice"
               "love"
               "godot-mono"

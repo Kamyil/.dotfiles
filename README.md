@@ -209,7 +209,7 @@ Blender is installed through the Homebrew cask on macOS and the Linux Home Manag
 | Container stack | Docker, Podman, Compose, buildx | OrbStack |
 | Linux development | gcc, nixd, nightly Rust, Zig, PHP, Go | clang/Xcode toolchain, rustup, same language tools |
 | Screenshot and clipboard | Omasnap, Satty fallback, grim, slurp, wl-clipboard | macOS screenshot and clipboard tools |
-| GUI files and media | Thunar with GVfs, Tumbler, and video thumbnails; imv for images; mpv for video/WebM (`Super+E` or `finder`) | Finder, Preview, QuickTime Player |
+| GUI files and media | Thunar with GVfs, Tumbler, and video thumbnails; imv for images; mpv and VLC for video (`Super+E` or `finder` opens Thunar) | Finder, Preview, QuickTime Player, VLC |
 | Keyboard remapping | kmonad | macOS keyboard shortcuts / QMK Toolbox |
 | Linux fonts/cursors | JetBrains Mono, Lexend, Capitaine cursors | Nerd fonts and macOS font management |
 | Laptop firmware and power | fwupd, thermald, power-profiles-daemon | Vendor firmware tools and macOS power management |

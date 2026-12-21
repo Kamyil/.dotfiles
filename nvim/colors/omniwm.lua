@@ -1,0 +1,1 @@
+require("omniwm").setup()
