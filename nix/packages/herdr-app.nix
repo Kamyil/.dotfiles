@@ -14,19 +14,19 @@
 }:
 
 let
-  version = "0.1.16";
+  version = "0.1.21";
   sources = {
     aarch64-darwin = {
       target = "macos-aarch64";
-      hash = "sha256-mQAIderZMzoz9ctgJ0zNnPnT5HNg8DYTpGcpUQXHHAQ=";
+      hash = "sha256-BZIRwVA2xcca5cjda39ijHh9YM/R0YkxT1DIjWojRdw=";
     };
     aarch64-linux = {
       target = "linux-aarch64";
-      hash = "sha256-7+708XWbDokA8gXCwisUKHoRL4dEBlObTqGzviS3NjE=";
+      hash = "sha256-z19gdynL0qZxQs7q37CAbO8HxzZ+TofcOADlPvuLv6I=";
     };
     x86_64-linux = {
       target = "linux-x86_64";
-      hash = "sha256-KC0mMhlrI4IGz+Zr+2HA+vKZyhyRhDvQdlIbvjZXEhY=";
+      hash = "sha256-vNUFWyMJJozdnn+ktt36Pjq8XG/7Ez3L5hzqRKSlHTU=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
