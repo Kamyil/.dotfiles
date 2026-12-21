@@ -5,7 +5,7 @@
 final: prev: {
   omp = prev.stdenv.mkDerivation rec {
     pname = "omp";
-    version = "19.8.2";
+    version = "19.8.7";
 
     src =
       let
@@ -17,10 +17,10 @@ final: prev: {
           else
             "linux-x64";
         hashes = {
-          "darwin-arm64" = "sha256-YVkVCO9pjb+cbBqIhzGHqYx61h0IdLqygSzbLnyk6UM=";
-          "darwin-x64" = "sha256-ZyKEm54Cu1koIoszcO80vN3USPqYGLgEs8ywrVtY0jo=";
-          "linux-arm64" = "sha256-cvsjchoJP+nIDJn3U0j54TYIZvlAvBK4KGpmcd/dFCI=";
-          "linux-x64" = "sha256-eF+76UY4MdHlhI3vhMHxTVFwaYNHt/C7aJAMBj/LPBk=";
+          "darwin-arm64" = "sha256-3gsFDi34P52SQ6mTnTKbHTEWzqn5KDCFzF3PPskyT8g=";
+          "darwin-x64" = "sha256-0QU4IkBCsD3RxnmubTthhdp0b6oXG6esJAxgg9S2Bzw=";
+          "linux-arm64" = "sha256-4LUH98mSOaJ6JlICHdJsIb+sjJX5/J56cnt787sHa/M=";
+          "linux-x64" = "sha256-s7gOi3pP6kIkxYZNTVdC0XWZiyeqVEo4qL6Zb9HFri0=";
         };
       in
       prev.fetchurl {

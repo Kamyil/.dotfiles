@@ -7,7 +7,7 @@
 final: prev: {
   claude-code = prev.stdenvNoCC.mkDerivation rec {
     pname = "claude-code";
-    version = "2.1.352";
+    version = "2.1.354";
 
     src =
       let
@@ -19,10 +19,10 @@ final: prev: {
           else
             "linux-x64";
         hashes = {
-          "darwin-arm64" = "366bea1a9845844a54b928f99fb746a1c1924c3eaceac684b9f601e7a65d5148";
-          "darwin-x64" = "172c1ec0299008064dc4247800cdfa93099a24d820832b159ca30295f8e4bdc0";
-          "linux-arm64" = "c8cb45c2b0d99c8ff8c8d5c82bee3164a367da500de74635afb656278edf8588";
-          "linux-x64" = "8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa";
+          "darwin-arm64" = "249230c523fc20284f09e5f944511769cc4662a0e5799b37dbe545bd8d887618";
+          "darwin-x64" = "671920b2761e3bb95c2c2392d7500e1452d49662102b76c9e1125dbd00adf479";
+          "linux-arm64" = "55193c39ec51dd1c4629b69717761f1ce4ff2fa1f119f8d9d99e5a23c27546ef";
+          "linux-x64" = "90de4f327e39b750d9592f5c5254b398f43b5dbc6faa91dc688b7006966ed7e5";
         };
       in
       prev.fetchurl {
