@@ -23,6 +23,7 @@ let
     ".config/herdr-app/mods/hud" = "herdr-app/mods/hud";
     ".config/herdr-app/mods/branches" = "herdr-app/mods/branches";
     ".config/herdr-app/mods/md" = "herdr-app/mods/md";
+    ".config/herdr-app/mods/data" = "herdr-app/mods/data";
     ".config/rex" = "rex";
     ".config/neomutt/neomuttrc" = "neomutt/neomuttrc";
     ".config/neomutt/mailcap" = "neomutt/mailcap";

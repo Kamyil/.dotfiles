@@ -304,6 +304,17 @@ remote_sshfs() {
 sdn() { _sd_pick nvim }
 sdo() { sd && omp }
 
+# dv FILE: CSV/TSV as a filterable table, or JSON indented, in a Herdr pane on
+# the right (herdr-app/mods/data); refreshed whenever the file is saved.
+dv() {
+  if (( $# != 1 )) || [[ ! -f "$1" ]]; then
+    print -u2 -- "usage: dv FILE.csv|.tsv|.json"
+    return 1
+  fi
+  local file="${1:A}"
+  herdr-app do pane.split "$(jq -nc --arg file "$file" '{direction: "right", mod: "data", props: {file: $file}}')"
+}
+
 db() {
   source "$HOME/.zsh_db_configs"
   local config_keys=("${(k)DB_CONFIGS[@]}")

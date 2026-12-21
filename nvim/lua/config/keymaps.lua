@@ -310,28 +310,33 @@ if vim.env.HC_TERMINAL_ID ~= nil and vim.env.HERDR_PANE_ID == nil and vim.fn.exe
 		end, { desc = 'Move to split / Herdr pane ' .. dir })
 	end
 
-	-- Rendered Markdown in a Herdr pane beside nvim (~/.config/herdr-app/mods/md). It
-	-- shows the file on disk and re-renders on every save.
-	local function herdr_markdown_preview()
+	-- A preview of the file on disk in a Herdr pane beside nvim, refreshed on every
+	-- save: rendered Markdown (~/.config/herdr-app/mods/md), or CSV/TSV as a
+	-- filterable table and JSON indented (~/.config/herdr-app/mods/data).
+	local data_extensions = { csv = true, tsv = true, tab = true, json = true, jsonc = true, jsonl = true, ndjson = true, geojson = true }
+	local function herdr_preview()
 		local file = vim.api.nvim_buf_get_name(0)
 		if file == '' then
-			vim.notify('Markdown preview: buffer has no file', vim.log.levels.WARN)
+			vim.notify('Herdr preview: buffer has no file', vim.log.levels.WARN)
 			return
 		end
 		if vim.bo.modified then
 			vim.cmd('silent write')
 		end
-		local args = vim.json.encode({ direction = 'right', mod = 'md', props = { file = file } })
+		local ext = (file:match('%.([^./]+)$') or ''):lower()
+		local mod = data_extensions[ext] and 'data' or 'md'
+		local args = vim.json.encode({ direction = 'right', mod = mod, props = { file = file } })
 		vim.system({ 'herdr-app', 'do', 'pane.split', args }, { text = true }, function(res)
 			if res.code ~= 0 then
 				vim.schedule(function()
-					vim.notify('Markdown preview: ' .. (res.stderr ~= '' and res.stderr or res.stdout), vim.log.levels.ERROR)
+					vim.notify('Herdr preview: ' .. (res.stderr ~= '' and res.stderr or res.stdout), vim.log.levels.ERROR)
 				end)
 			end
 		end)
 	end
-	vim.api.nvim_create_user_command('HerdrMarkdownPreview', herdr_markdown_preview, { desc = 'Rendered Markdown in a Herdr pane' })
-	keymap('n', '<leader>mp', herdr_markdown_preview, { desc = '[M]arkdown [P]review in Herdr pane' })
+	vim.api.nvim_create_user_command('HerdrMarkdownPreview', herdr_preview, { desc = 'Rendered Markdown in a Herdr pane' })
+	vim.api.nvim_create_user_command('HerdrPreview', herdr_preview, { desc = 'Markdown, CSV/TSV or JSON preview in a Herdr pane' })
+	keymap('n', '<leader>mp', herdr_preview, { desc = '[M]arkdown/data [P]review in Herdr pane' })
 
 	-- The nav mod sends these keys over this socket rather than `hc keys`, which holds a
 	-- key back until the screen settles (seconds while LSP servers start).
