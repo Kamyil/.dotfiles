@@ -149,3 +149,67 @@ export function formatJson(text, lines = false) {
     return { text, error: err?.message ?? String(err) };
   }
 }
+
+// One column of the shown rows, summed up. A number column gives min,
+// median, mean, max and a histogram; any other its most common values.
+// Cells that are blank (or, in a number column, not numbers) are counted
+// apart, never binned.
+export function summarize(rows, shown, col, isNumber, { bins = 20, top = 10 } = {}) {
+  let blanks = 0;
+  if (isNumber) {
+    const values = [];
+    let other = 0;
+    for (const i of shown) {
+      const raw = rows[i][col] ?? "";
+      if (!raw.trim()) { blanks += 1; continue; }
+      const n = numeric(raw);
+      if (n === null) other += 1;
+      else values.push(n);
+    }
+    if (!values.length) return { kind: "number", count: 0, blanks, other, bins: [] };
+    values.sort((a, b) => a - b);
+    const min = values[0];
+    const max = values[values.length - 1];
+    const mid = values.length >> 1;
+    const median = values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+    // Whole numbers over a small range get one bar per value, not fractions of one.
+    const whole = values.every(Number.isInteger);
+    const count = max === min ? 1 : whole && max - min + 1 <= bins ? max - min + 1 : bins;
+    const width = max === min ? 1 : whole && count === max - min + 1 ? 1 : (max - min) / count;
+    const out = Array.from({ length: count }, (_, b) => ({ lo: min + b * width, hi: min + (b + 1) * width, n: 0 }));
+    for (const v of values) out[Math.min(count - 1, Math.floor((v - min) / width))].n += 1;
+    if (whole && width === 1) for (const bin of out) bin.hi = bin.lo;
+    return { kind: "number", count: values.length, blanks, other, min, max, median, mean, bins: out };
+  }
+  const counts = new Map();
+  for (const i of shown) {
+    const raw = (rows[i][col] ?? "").trim();
+    if (!raw) { blanks += 1; continue; }
+    counts.set(raw, (counts.get(raw) ?? 0) + 1);
+  }
+  const sorted = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const rest = sorted.slice(top).reduce((sum, [, n]) => sum + n, 0);
+  return {
+    kind: "text",
+    count: shown.length - blanks,
+    blanks,
+    distinct: counts.size,
+    top: sorted.slice(0, top).map(([value, n]) => ({ value, n })),
+    rest,
+  };
+}
+
+// 1234567 as "1 234 567", 3.14159 as "3.14", 0.000123 as "0.000123".
+export function formatNumber(n) {
+  if (!Number.isFinite(n)) return String(n);
+  const abs = Math.abs(n);
+  let text;
+  if (Number.isInteger(n)) text = String(n);
+  else if (abs >= 100) text = n.toFixed(1);
+  else if (abs >= 1) text = n.toFixed(2);
+  else text = String(Number(n.toPrecision(3)));
+  const [int, frac] = text.split(".");
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+  return frac ? `${grouped}.${frac.replace(/0+$/, "") || "0"}`.replace(/\.0$/, "") : grouped;
+}

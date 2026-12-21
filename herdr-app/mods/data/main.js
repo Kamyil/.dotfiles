@@ -10,12 +10,14 @@
 //   h/l ←/→ slide the columns · / filter (Enter or Esc back to the table)
 //   s sort by the first shown column (again: descending, again: off; or click
 //   a header) · Enter the row's fields in full · y copy the row as TSV
+//   c a chart of the first shown column, for the rows the filter keeps: a
+//   histogram with min/median/mean/max for numbers, the top values otherwise
 // The filter takes words that must all match; "col:text" looks in the columns
 // whose header starts with "col".
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, v_virtual_list, Scrollbar, VirtualListScrollHandle, Input, InputState, Editor, EditorState } from "gpui-base";
 import { nextCommand, props, readTextFile, settings, theme, watchFolder } from "herdr";
-import { kindOf, parse, numericColumns, widths, view, formatJson } from "./table.js";
+import { kindOf, parse, numericColumns, widths, view, formatJson, summarize, formatNumber } from "./table.js";
 
 const ROW_H = 24;
 const FONT = 12.5;
@@ -46,6 +48,10 @@ export default class Data extends View {
     this.col0 = 0; // first column drawn
     this.sort = null; // { col, dir }
     this.detail = false;
+    this.summary = false; // the column chart under the table
+    this.stats = null;
+    this.statsKey = null; // which column and which view the stats are for
+    this.version = 0; // bumps whenever the shown rows change
     this.viewH = 0;
     this.lastG = 0;
     this.copied = false;
@@ -131,6 +137,7 @@ export default class Data extends View {
   }
 
   refilter() {
+    this.version += 1;
     const keep = this.shown[this.cur];
     this.shown = view(this.rows, this.joined, this.header, { query: this.filter.value(), sort: this.sort, numbers: this.numbers });
     const at = keep === undefined ? -1 : this.shown.indexOf(keep);
@@ -175,6 +182,7 @@ export default class Data extends View {
     else if (k === "h" || k === "left") this.col0 = Math.max(0, this.col0 - 1);
     else if (k === "s") this.sortBy(this.col0);
     else if (k === "enter") this.detail = !this.detail;
+    else if (k === "c") this.summary = !this.summary;
     else if (k === "escape" && this.detail) this.detail = false;
     else if (k === "/" || e.key_char === "/") this.filter.focus();
     else if (k === "y") {
@@ -198,9 +206,10 @@ export default class Data extends View {
       const arrow = head && this.sort?.col === c ? (this.sort.dir === "asc" ? " ↑" : " ↓") : "";
       const text = clip(oneLine(raw), this.widths[c] - arrow.length) + arrow;
       const right = !head && this.numbers[c];
+      const charted = head && this.summary && c === this.col0;
       return div().w(w).flex_none().pr(CELL_PAD).overflow_hidden().whitespace_nowrap()
         .when(right, (el) => el.text_right())
-        .text_color(head ? t.foreground : right ? t.ansi6 : selected ? t.foreground : t.muted)
+        .text_color(charted ? t.accent : head ? t.foreground : right ? t.ansi6 : selected ? t.foreground : t.muted)
         .when(head, (el) => el.font_weight(600))
         .child(text);
     });
@@ -260,7 +269,60 @@ export default class Data extends View {
             .child(div().flex_1().min_w(0).text_color(t.foreground).child(row[c] ?? ""))))
       : null;
 
-    return [header, body, ...(detail ? [detail] : [])];
+    return [header, body, ...(this.summary && this.header.length ? [this.chart(t)] : []), ...(detail ? [detail] : [])];
+  }
+
+  // The first shown column, for the rows the filter keeps: a histogram for
+  // numbers, the most common values for anything else.
+  chart(t) {
+    const col = this.col0;
+    const key = `${col}|${this.version}`;
+    if (this.statsKey !== key) {
+      this.stats = summarize(this.rows, this.shown, col, this.numbers[col]);
+      this.statsKey = key;
+    }
+    const s = this.stats;
+    const facts = [`${formatNumber(s.count)} ${s.kind === "number" ? "numbers" : "values"}`];
+    if (s.kind === "text") facts.push(`${formatNumber(s.distinct)} distinct`);
+    if (s.blanks) facts.push(`${formatNumber(s.blanks)} blank`);
+    if (s.other) facts.push(`${formatNumber(s.other)} not numbers`);
+    const title = h_flex().gap(10).items_center().text_size(11)
+      .child(div().text_color(t.accent).font_weight(600).whitespace_nowrap().child(this.header[col]))
+      .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(facts.join(" · ")))
+      .child(div().text_color(t.dim).whitespace_nowrap().child("h/l column · c close"));
+
+    let chart;
+    if (s.kind === "number" && !s.bins.length) {
+      chart = div().text_size(11).text_color(t.dim).child("No numbers in the shown rows.");
+    } else if (s.kind === "number") {
+      const peak = Math.max(...s.bins.map((b) => b.n));
+      const stat = (label, value) => h_flex().gap(5)
+        .child(div().text_color(t.dim).child(label))
+        .child(div().text_color(t.foreground).child(formatNumber(value)));
+      chart = v_flex().gap(4)
+        .child(h_flex().h(96).gap(2).children(s.bins.map((b, i) => {
+          const range = b.lo === b.hi ? formatNumber(b.lo) : `${formatNumber(b.lo)} – ${formatNumber(b.hi)}`;
+          return v_flex().id(`bin-${i}`).flex_1().h_full().justify_end().rounded_t(2).hover((st) => st.bg(t.hover))
+            .tooltip(`${range}: ${formatNumber(b.n)}`)
+            .child(div().w_full().h(`${b.n ? Math.max(3, (100 * b.n) / peak) : 0}%`).rounded_t(2).bg(t.accent));
+        })))
+        .child(h_flex().justify_between().text_size(10.5).text_color(t.dim)
+          .child(formatNumber(s.min)).child(formatNumber(s.max)))
+        .child(h_flex().gap(16).text_size(11)
+          .child(stat("min", s.min)).child(stat("median", s.median)).child(stat("mean", s.mean)).child(stat("max", s.max)));
+    } else {
+      const peak = s.top[0]?.n ?? 1;
+      chart = v_flex().gap(3).text_size(11)
+        .children(s.top.map((x, i) => h_flex().id(`top-${i}`).h(16).gap(8).items_center()
+          .child(div().w(170).flex_none().truncate().text_color(t.foreground).child(oneLine(x.value)))
+          .child(div().flex_1().h(10).child(div().h_full().w(`${Math.max(1, (100 * x.n) / peak)}%`).rounded(2).bg(t.accent)))
+          .child(div().w(96).flex_none().text_right().whitespace_nowrap().text_color(t.muted)
+            .child(`${formatNumber(x.n)} · ${Math.round((100 * x.n) / Math.max(1, s.count))}%`))))
+        .when(s.rest > 0, (el) => el.child(div().text_color(t.dim)
+          .child(`… ${formatNumber(s.rest)} more in ${formatNumber(s.distinct - s.top.length)} other values`)));
+    }
+    return v_flex().id("chart").flex_none().max_h(230).overflow_y_scrollbar().px(14).py(8).gap(8)
+      .border_t(1).border_color(t.border).bg(t.surface).child(title).child(chart);
   }
 
   render(_cx) {
@@ -294,7 +356,7 @@ export default class Data extends View {
           .child(div().flex_1().min_w(0).child(Input.new(this.filter))),
         ...this.table(t),
         h_flex().flex_none().px(14).py(4).gap(10).text_size(10.5).text_color(t.dim).border_t(1).border_color(t.border)
-          .child("j/k rows · h/l columns · / filter · s sort · enter detail · y copy row"),
+          .child("j/k rows · h/l columns · / filter · s sort · c chart · enter detail · y copy row"),
       ];
     }
 
