@@ -359,6 +359,7 @@ in
               # Hex local voice dictation (anomalyco tap).
               "anomalyco/tap/hex"
               "firefox"
+              "thunderbird"
               "spotify"
               "vlc"
               "libreoffice"
